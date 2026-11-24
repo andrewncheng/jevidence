@@ -21,7 +21,7 @@
 </b></p>
 
 <p align="center">
-  <img src="assets/teaser.svg" width="92%" alt="A question, the model's decision, and the context with its two top-ranked sentences highlighted">
+  <img src=".github/teaser.svg" width="92%" alt="A question, the model's decision, and the context with its two top-ranked sentences highlighted">
 </p>
 
 
