@@ -125,7 +125,7 @@ The JSON is sent on a single line; it is indented here for reading. The probes w
 
 ## How it works
 
-Each call `jev(question, options, context)` does three things, in this order:
+`jev(question, options, context)` does the following in sequential order:
 
 1. The context is cut into units (sentences, lines or table rows) by the paper's rule-based segmentation,
    [`segment.py`](src/jevidence/segment.py). By default, if there are more than 64 units, the shortest neighbouring units are
@@ -135,9 +135,6 @@ Each call `jev(question, options, context)` does three things, in this order:
 3. A linear probe turns that attention into one score per unit: a weighted sum, with one weight per attention
    feature. Each model has its own probe (256 to 768 weights), stored in
    [`src/jevidence/probes/`](src/jevidence/probes).
-
-
-Fitting the probe uses no human-annotated evidence in our experimental set-up.
 
 <details>
 <summary><b>The math</b></summary>
@@ -156,9 +153,9 @@ In the code ([`probe.py`](src/jevidence/probe.py)): `result.attention` is $A$, `
 </details>
 
 ## Reproduce the paper
-
-Three steps, run in order from the repository root. The examples use `qwen3.5-4b`; any of the four base LLMs under
-[Models](#models) works.
+In order to reproduce our paper's results we provide the three steps below. Currently, our code works with any of the four base LLMs 
+under [Models](#models) works.
+The following examples use `qwen3.5-4b`. 
 
 **Step 1. Download the evaluation data.**
 
@@ -166,8 +163,8 @@ Three steps, run in order from the repository root. The examples use `qwen3.5-4b
 python -m jevidence.data data --download
 ```
 
-This puts the seven evaluation datasets (3,279 questions) into `data/` and checks every file. It needs the
-evaluation-data link under [Data](#data); until that link is set, it exits with an error.
+This puts the seven evaluation datasets (3,279 questions) into `data/` and checks every file. It requires the
+evaluation-data link under [Data](#data) and until that link is set, it exits with an error.
 
 **Step 2. Score every question.**
 
@@ -175,9 +172,9 @@ evaluation-data link under [Data](#data); until that link is set, it exits with 
 python scripts/evaluate.py --model qwen3.5-4b
 ```
 
-This runs the model on all 3,279 questions and writes the results to `results/qwen3.5-4b/`. Two options:
+This runs the model on all 3,279 questions and writes the results to `results/qwen3.5-4b/`. We provide two flags:
 
-- `--loo` also runs leave-one-out, at about 37 extra forward passes per question.
+- `--loo` also runs leave-one-out, at about 37 extra forward passes per question (this will add substantial run-time)
 - `--dataset scifact` runs one dataset only.
 
 | Model | Time for step 2 | Time with `--loo` |
@@ -187,8 +184,7 @@ This runs the model on all 3,279 questions and writes the results to `results/qw
 | `qwen3.6-27b` | 16 min | 9 to 10 h |
 | `gemma4-31b` | 14 min | 9 to 10 h |
 
-Times are on one NVIDIA H200, without model loading: 0.1 to 0.3 seconds per question, nearly all of it the model's
-own forward pass.
+Times are on one NVIDIA H200, without model loading: 0.1 to 0.3 seconds per question almost all due to the model's forward pass.
 
 **Step 3. Compare with the paper.**
 
@@ -226,7 +222,9 @@ questions (paper, Figure 3 and Appendix B.2):
 <summary><b>Results by GPU</b></summary>
 <br>
 
-On an NVIDIA H200 the numbers match the paper exactly. On other GPUs they can differ by about one point.
+On an NVIDIA H200 the numbers match the paper exactly. On other GPUs they can differ by about one point. 
+For example, the two A100 failures below are due to the the baseline training-free sum and 1.1 points from the paper.
+
 
 | GPU | Model | Rows that pass | Decisions that differ from the paper |
 |---|---|---:|---:|
@@ -235,8 +233,7 @@ On an NVIDIA H200 the numbers match the paper exactly. On other GPUs they can di
 | A100 | `qwen3.5-4b` | 56 of 56 | 16 of 3,279 |
 | A100 | `gemma4-12b` | 54 of 56 | 27 of 3,279 |
 
-The two A100 failures are the training-free sum on MultiRC and ConditionalQA, 1.0 and 1.1 points from the paper.
-Every Jevidence row passed.
+
 
 </details>
 
