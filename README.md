@@ -93,7 +93,7 @@ decision: true [0.999 0.001]
 Scores are comparable within one question only. To supply your own units, pass them as a list of strings in
 context order: `jev(question, options, units=[...])`.
 
-This example uses `qwen3.5-4b`. Every model that has a probe is listed under [Models](#models).
+This example uses `qwen3.5-4b`. The other models are listed under [Models](#models).
 
 <details>
 <summary><b>The prompt the model reads</b></summary>
@@ -157,8 +157,8 @@ In the code ([`probe.py`](src/jevidence/probe.py)): `result.attention` is $A$, `
 
 ## Reproduce the paper
 
-Three steps, run in order from the repository root. The examples use `qwen3.5-4b`; any model marked as running
-under [Models](#models) works.
+Three steps, run in order from the repository root. The examples use `qwen3.5-4b`; any of the four base LLMs under
+[Models](#models) works.
 
 **Step 1. Download the evaluation data.**
 
@@ -242,44 +242,56 @@ Every Jevidence row passed.
 
 ## Models
 
-The paper evaluates Jevidence on two groups of models:
+Jevidence needs one probe per model. This repository has probes for twelve models, in two groups.
 
-- **System One models**: language models tuned to answer decision questions in a single forward pass.
-- **Base LLMs**: ordinary open models, prompted to answer the same questions.
+### Base LLMs: ready to use
 
-Each model has its own probe, a JSON file in [`src/jevidence/probes/`](src/jevidence/probes) named after the model.
-"Yes" in the third column means `Jevidence.load("<probe name>")` runs the model end to end. "Weights only" means the
-probe weights are included and `Probe.load("<probe name>")` reads them, but this release cannot load that model yet,
-so `Jevidence.load` stops with an error.
+Open models, prompted to answer the question. Load one by name and run it, as in the [Quick start](#quick-start):
 
-| Model | Probe name | Runs with this release | Minimum GPU memory | Hugging Face |
-|---|---|---|---:|---|
-| **System One models** | | | | |
-| Jeff-1.1-Large | `jeff-1.1-large` | weights only | | [Jeff 1.1](https://huggingface.co/collections/jgeuter/jeff-11) |
-| Jeff-1.1-Medium | `jeff-1.1-medium` | weights only | | [Jeff 1.1](https://huggingface.co/collections/jgeuter/jeff-11) |
-| Jeff-1.1-Qwen-27B | `jeff-1.1-qwen-27b` | weights only | | [Jeff 1.1](https://huggingface.co/collections/jgeuter/jeff-11) |
-| Jeff-1.1-Qwen-4B | `jeff-1.1-qwen-4b` | weights only | | [Jeff 1.1](https://huggingface.co/collections/jgeuter/jeff-11) |
-| Decider v1.3 (27B) | not yet included <!-- TODO(probe): choose the window, K = 6 or K = 8 --> | no | | [Decider v1.3](https://huggingface.co/collections/perplexity-ai/decider-v13) |
-| Decider Flash v1.3 (4B) | `decider-flash-v1.3-4b` | weights only | | [Decider v1.3](https://huggingface.co/collections/perplexity-ai/decider-v13) |
-| d3 | `d3` | weights only | | [vllm-sr/d3](https://huggingface.co/vllm-sr/d3) |
-| basal-omni-1.0-ultra | `basal-omni-1.0-ultra` | weights only | | [Remek/basal-omni-1.0-ultra](https://huggingface.co/Remek/basal-omni-1.0-ultra) |
-| StartLux-Decision-v1.1-27B-Instant | `startlux-decision-v1.1-27b` | weights only | | [startlux-models/StartLux-Decision-v1.1-27B-Instant](https://huggingface.co/startlux-models/StartLux-Decision-v1.1-27B-Instant) |
-| **Base LLMs** | | | | |
-| Qwen3.5-4B | `qwen3.5-4b` | yes | 16 GB | [Qwen/Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B) |
-| Gemma-4-12B | `gemma4-12b` | yes | 32 GB | [google/gemma-4-12B-it](https://huggingface.co/google/gemma-4-12B-it) |
-| Qwen3.6-27B | `qwen3.6-27b` | yes | 80 GB | [Qwen/Qwen3.6-27B](https://huggingface.co/Qwen/Qwen3.6-27B) |
-| Gemma-4-31B | `gemma4-31b` | yes | 80 GB | [google/gemma-4-31B-it](https://huggingface.co/google/gemma-4-31B-it) |
+```python
+jev = Jevidence.load("gemma4-12b")
+```
 
-Base LLMs were tested on an NVIDIA H200 (all four) and an A100 (Qwen3.5-4B and Gemma-4-12B).
+| Model | Name | Minimum GPU memory | Hugging Face |
+|---|---|---:|---|
+| Qwen3.5-4B | `qwen3.5-4b` | 16 GB | [Qwen/Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B) |
+| Gemma-4-12B | `gemma4-12b` | 32 GB | [google/gemma-4-12B-it](https://huggingface.co/google/gemma-4-12B-it) |
+| Qwen3.6-27B | `qwen3.6-27b` | 80 GB | [Qwen/Qwen3.6-27B](https://huggingface.co/Qwen/Qwen3.6-27B) |
+| Gemma-4-31B | `gemma4-31b` | 80 GB | [google/gemma-4-31B-it](https://huggingface.co/google/gemma-4-31B-it) |
 
-**Limits inherited from Jeff 1.1.** The released code keeps the Jeff 1.1 input format so that prompts match what the
-probes were fitted with. Three things follow:
+Tested on an NVIDIA H200 (all four) and an A100 (Qwen3.5-4B and Gemma-4-12B).
 
-- at most 16 answer options per question (the Jeff 1.1 decision head has 16 outputs);
-- the fixed system instruction and JSON layout shown under [Quick start](#quick-start);
-- every question must be a choice among listed options; open-ended questions are not supported.
+### System One models: probe weights only
 
-The probes were evaluated on questions with 2 to 4 options, so their accuracy with many options is untested.
+Language models tuned to answer decision questions in a single forward pass. Their probes are included, but this
+release cannot run these models yet: each one needs its own loading code. `Jevidence.load("jeff-1.1-large")`
+therefore stops with an error. You can still read the weights:
+
+```python
+from jevidence.probe import Probe
+
+probe = Probe.load("jeff-1.1-large")    # probe.theta holds the weights, probe.window is K
+```
+
+| Model | Probe name | Hugging Face |
+|---|---|---|
+| Jeff-1.1-Large | `jeff-1.1-large` | [Jeff 1.1](https://huggingface.co/collections/jgeuter/jeff-11) |
+| Jeff-1.1-Medium | `jeff-1.1-medium` | [Jeff 1.1](https://huggingface.co/collections/jgeuter/jeff-11) |
+| Jeff-1.1-Qwen-27B | `jeff-1.1-qwen-27b` | [Jeff 1.1](https://huggingface.co/collections/jgeuter/jeff-11) |
+| Jeff-1.1-Qwen-4B | `jeff-1.1-qwen-4b` | [Jeff 1.1](https://huggingface.co/collections/jgeuter/jeff-11) |
+| Decider Flash v1.3 (4B) | `decider-flash-v1.3-4b` | [Decider v1.3](https://huggingface.co/collections/perplexity-ai/decider-v13) |
+| Decider v1.3 (27B) | not yet included <!-- TODO(probe): choose the window, K = 6 or K = 8 --> | [Decider v1.3](https://huggingface.co/collections/perplexity-ai/decider-v13) |
+| d3 | `d3` | [vllm-sr/d3](https://huggingface.co/vllm-sr/d3) |
+| basal-omni-1.0-ultra | `basal-omni-1.0-ultra` | [Remek/basal-omni-1.0-ultra](https://huggingface.co/Remek/basal-omni-1.0-ultra) |
+| StartLux-Decision-v1.1-27B-Instant | `startlux-decision-v1.1-27b` | [startlux-models/StartLux-Decision-v1.1-27B-Instant](https://huggingface.co/startlux-models/StartLux-Decision-v1.1-27B-Instant) |
+
+### Limits
+
+- Every question must be multiple choice, with 2 to 16 options. Open-ended questions are not supported.
+- The prompt format is fixed: the one shown under [Quick start](#quick-start).
+- The probes were evaluated on questions with 2 to 4 options. Their accuracy with more options is untested.
+
+The prompt format and the cap of 16 options come from the Jeff 1.1 models, whose decision head has 16 outputs.
 
 ## Data
 
