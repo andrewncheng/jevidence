@@ -1,14 +1,17 @@
-"""The frozen decision model: loading at a pinned revision, the decision at the readout position T, the decision pass
-that also records unit attention, and leave-one-out (paper, Section 2, Eq. 1 and Appendix A.5).
+"""The frozen decision model (paper, Section 2, Eq. 1 and Appendix A.5).
 
-The decision is read from the next-token distribution at T, restricted to the option letters: each letter L has up
-to two single-token forms, "L" and " L"; their logits are computed in float32 from the final hidden state (with the
-model's final logit soft-capping, if any), a softmax runs over the forms of the question's letters, and p(option) is
-the summed probability of its letter's forms. No token is generated.
+This file loads the model at a pinned revision, reads the decision at the readout position T, runs
+the decision pass that also records unit attention, and computes leave-one-out.
 
-transformers internals relied on, besides those listed in attention.py: `model.model(...)` returning the final,
-normalized hidden states as `last_hidden_state`; `get_output_embeddings()`; `final_logit_softcapping` and, for
-Gemma-4-12B-it, `use_bidirectional_attention` in the text config.
+The decision is read from the next-token distribution at T, restricted to the option letters. Each
+letter L has up to two single-token forms, "L" and " L". Their logits are computed in float32 from
+the final hidden state (with the model's final logit soft-capping, if any). A softmax runs over the
+forms of the question's letters, and p(option) is the summed probability of its letter's forms. No
+token is generated.
+
+transformers internals relied on, besides those listed in attention.py: `model.model(...)` returning
+the final, normalized hidden states as `last_hidden_state`; `get_output_embeddings()`;
+`final_logit_softcapping` and, for Gemma-4-12B-it, `use_bidirectional_attention` in the text config.
 """
 from __future__ import annotations
 
@@ -19,34 +22,43 @@ import torch
 import transformers
 
 from .attention import UnitAttention, global_heads
-from .prompt import LETTERS, Option, document_without, encode, render
+from .prompt import LETTERS, Option, context_without, encode, render
 
 
 def load(hf_id: str, revision: str, device: str = "cuda", path: str | None = None):
-    """Model (bfloat16, SDPA attention, eval mode, no gradients) and tokenizer. `path` is a local copy of the same
-    revision; without it the files are downloaded from the Hugging Face Hub at `revision`."""
+    """Load the model and its tokenizer; returns (model, tokenizer).
+
+    The model is in bfloat16 with SDPA attention, in eval mode and without gradients. `path` is a
+    local copy of the same revision; without it the files are downloaded from the Hugging Face Hub
+    at `revision`.
+    """
     name, revision = (path, None) if path else (hf_id, revision)
     tokenizer = transformers.AutoTokenizer.from_pretrained(name, revision=revision)
     model, info = transformers.AutoModelForCausalLM.from_pretrained(
-        name, revision=revision, dtype=torch.bfloat16, attn_implementation="sdpa", device_map={"": device},
-        output_loading_info=True)
+        name, revision=revision, dtype=torch.bfloat16, attn_implementation="sdpa",
+        device_map={"": device}, output_loading_info=True)
     if info["missing_keys"] or info["mismatched_keys"]:
         raise RuntimeError(f"{name}: checkpoint did not load completely: {info}")
     model.eval().requires_grad_(False)
     _text_only_masks(model)
-    torch.backends.cuda.enable_cudnn_sdp(False)                  # the reference runs did not use cuDNN attention
+    # The reference runs did not use cuDNN attention.
+    torch.backends.cuda.enable_cudnn_sdp(False)
     return model, tokenizer
 
 
 def _text_only_masks(model) -> None:
-    """Gemma-4-12B-it workaround, as in the reference runs. Its unified class gives every layer an explicit attention
-    mask when use_bidirectional_attention == "vision"; with that mask, torch 2.13's memory-efficient SDPA kernel
-    returns a wrong last query row (the readout T) in the global layers (one key/value head, repeated with stride 0)
-    whenever the prompt length is 1 mod 32. Text-only input needs no such mask: with the flag off, the global layers
-    take SDPA's causal path, as in the other Gemma 4 models. The mask values do not change."""
+    """Switch off Gemma-4-12B-it's "vision" attention mode for text-only input.
+
+    A workaround, as in the reference runs. With use_bidirectional_attention == "vision", its
+    unified class gives every layer an explicit attention mask. With that mask, torch 2.13's
+    memory-efficient SDPA kernel returns a wrong last query row (the readout T) in the global layers
+    (one key/value head, repeated with stride 0) whenever the prompt length is 1 mod 32. Text-only
+    input needs no such mask: with the flag off, the global layers take SDPA's causal path, as in
+    the other Gemma 4 models. The mask values do not change.
+    """
     text = model.config.get_text_config()
-    if type(model).__name__ == "Gemma4UnifiedForConditionalGeneration" and \
-            getattr(text, "use_bidirectional_attention", None) == "vision":
+    is_unified_gemma = type(model).__name__ == "Gemma4UnifiedForConditionalGeneration"
+    if is_unified_gemma and getattr(text, "use_bidirectional_attention", None) == "vision":
         text.use_bidirectional_attention = None
 
 
@@ -54,6 +66,7 @@ class OptionReadout:
     """Option probabilities from the final hidden state at T."""
 
     def __init__(self, model, tokenizer):
+        # The letter forms that are one token and decode back to themselves, and the letter of each.
         forms, letters = [], []
         for j, letter in enumerate(LETTERS):
             for form in (letter, " " + letter):
@@ -62,14 +75,17 @@ class OptionReadout:
                     forms.append(ids[0])
                     letters.append(j)
         weight = model.get_output_embeddings().weight
-        self.rows = weight[torch.tensor(forms, device=weight.device)].float()           # [forms, d]
+        self.rows = weight[torch.tensor(forms, device=weight.device)].float()  # [forms, d]
         self.letter = np.asarray(letters)
-        self.softcap = getattr(model.config.get_text_config(), "final_logit_softcapping", None)
+        text_config = model.config.get_text_config()
+        self.softcap = getattr(text_config, "final_logit_softcapping", None)
 
     def __call__(self, hidden: torch.Tensor, n_options: int) -> np.ndarray:
+        """Return p(option) for the first `n_options` letters, float64, in option order."""
         logits = self.rows @ hidden.float()
         if self.softcap:
             logits = torch.tanh(logits / self.softcap) * self.softcap
+        # Softmax in float64 over the forms of this question's letters, then a sum per letter.
         mine = self.letter < n_options
         z = logits.cpu().numpy()[mine].astype(np.float64)
         p = np.exp(z - z.max())
@@ -78,8 +94,8 @@ class OptionReadout:
 
 @dataclass
 class Pass:
-    probs: np.ndarray            # p(option | x), float64, in option order
-    attention: torch.Tensor      # [positions, m, H]: A_{T-d}[j, h] for d = 0, 1, ... (d = 0 is T)
+    probs: np.ndarray        # p(option | x), float64, in option order
+    attention: torch.Tensor  # [positions, m, H]: A_{T-d}[j, h] for d = 0, 1, ... (d = 0 is T)
 
 
 class DecisionModel:
@@ -91,32 +107,40 @@ class DecisionModel:
         self.readout = OptionReadout(model, tokenizer)
 
     @classmethod
-    def load(cls, hf_id: str, revision: str, device: str = "cuda", path: str | None = None) -> "DecisionModel":
+    def load(cls, hf_id: str, revision: str, device: str = "cuda",
+             path: str | None = None) -> "DecisionModel":
+        """Load the model and tokenizer at `revision` (see the function `load`)."""
         return cls(*load(hf_id, revision, device, path))
 
     @torch.inference_mode()
     def run(self, question: str, options: list[Option], units: list[str], positions: int) -> Pass:
-        """One forward pass at batch size 1: the decision and A_t for t = T, T-1, ..., T-(positions-1)."""
+        """Run one batch-1 forward pass: the decision and A_t for t = T, ..., T-(positions-1)."""
         enc = encode(self.tokenizer, question, options, units)
         device = self.readout.rows.device
         last = len(enc.ids) - 1
         token_unit = torch.as_tensor(enc.token_unit, device=device, dtype=torch.long)
-        with UnitAttention(self.layers, [last - d for d in range(positions)], token_unit, enc.n_units) as capture:
+        query_positions = [last - d for d in range(positions)]
+        with UnitAttention(self.layers, query_positions, token_unit, enc.n_units) as capture:
             hidden = self._final_hidden(enc.ids)
         return Pass(self.readout(hidden, len(options)), capture.result())
 
     @torch.inference_mode()
-    def leave_one_out(self, question: str, options: list[Option], units: list[str], probs: np.ndarray) -> np.ndarray:
-        """d_j = p(a | x) - p(a | x without unit j), with a the decision on the full input (Eq. 1; probs = p(. | x))."""
+    def leave_one_out(self, question: str, options: list[Option], units: list[str],
+                      probs: np.ndarray) -> np.ndarray:
+        """Return the drop d_j = p(a | x) - p(a | x without unit j) of every unit j (Eq. 1).
+
+        a is the decision on the full input; `probs` is p(. | x).
+        """
         answer = int(np.argmax(probs))
         drops = []
         for j in range(len(units)):
-            prompt = render(self.tokenizer, question, options, document_without(units, j))
+            prompt = render(self.tokenizer, question, options, context_without(units, j))
             hidden = self._final_hidden(self.tokenizer.encode(prompt, add_special_tokens=False))
             drops.append(probs[answer] - self.readout(hidden, len(options))[answer])
         return np.asarray(drops)
 
     def _final_hidden(self, ids: list[int]) -> torch.Tensor:
-        out = self.model.model(input_ids=torch.tensor([ids], device=self.readout.rows.device), use_cache=False,
-                               return_dict=True)
+        """Run the model without its output layer and return the final hidden state at T."""
+        input_ids = torch.tensor([ids], device=self.readout.rows.device)
+        out = self.model.model(input_ids=input_ids, use_cache=False, return_dict=True)
         return out.last_hidden_state[0, -1]

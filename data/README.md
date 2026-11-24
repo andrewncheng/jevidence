@@ -1,7 +1,7 @@
 # Evaluation data
 
 Seven public datasets, converted into 3,279 multiple-choice questions. In every question, human annotators marked at
-least one sentence of the document as evidence. This is what the paper evaluates on (Section 3, Appendix A.4).
+least one sentence of the context as evidence. This is what the paper evaluates on (Section 3, Appendix A.4).
 
 ## Get the data
 
@@ -45,20 +45,20 @@ One JSON object per line:
 | `question` | the decision question shown to the model (the `criterion` of the prompt) |
 | `options` | `[{"key", "text"}]` in prompt order; the model reads option *i* as letter *i* with the description `"<key>: <text>"` |
 | `answer` | the key of the correct option (never shown to the model) |
-| `units` | the document cut into units by `jevidence.segment`; `"".join(units)` is the document, unit order is document order |
+| `units` | the context cut into units by `jevidence.segment`; `"".join(units)` is the context, unit order is context order |
 | `evidence` | indices of the marked units (Section 3: a unit is marked if it overlaps an annotated span by at least half the length of the shorter of the two) |
-| `evidence_spans` | the annotated spans, as character offsets `[start, end)` into the document |
-| `document_id` | equal for questions that share a document; bootstrap intervals resample it |
+| `evidence_spans` | the annotated spans, as character offsets `[start, end)` into the context |
+| `document_id` | equal for questions that share a context; bootstrap intervals resample it |
 | `source` | where the question comes from in the original release (split and record ids) |
 
 `evidence` always equals the overlap rule applied to `evidence_spans`, and the units always equal the output of
-`jevidence.segment.segment` on the document. Both are checked by the tests.
+`jevidence.segment.segment` on the context. Both are checked by the tests.
 
 <details>
 <summary><b>How each dataset was converted</b></summary>
 <br>
 
-Each original record becomes one decision question with a fixed, dataset-specific template; the document is rebuilt
+Each original record becomes one decision question with a fixed, dataset-specific template; the context is rebuilt
 as plain text in a fixed layout (one sentence, table row, list item or heading per line where the original divides
 it), so that the segmenter's units line up with the original annotation units:
 
@@ -78,7 +78,7 @@ it), so that the segmenter's units line up with the original annotation units:
 - **ConditionalQA**: the gov.uk page as text, one element per line (headings, paragraphs, `- ` list items,
   `| ` table rows); only questions answerable without conditions.
 
-Documents with more than 64 units have their shortest neighbouring units merged (Appendix A.6); this affects 689
+Contexts with more than 64 units have their shortest neighbouring units merged (Appendix A.6); this affects 689
 questions. `corrections.jsonl` (distributed with the files) lists, item by item, the questions whose answer, evidence
 or question text differs from our first conversion of the original release, after the label review described in the
 paper; questions with unresolved label conflicts were removed before release.
@@ -95,7 +95,7 @@ listed here before the data is published.
 - **Full form**: `<dataset>.jsonl` as described above.
 - **Fallback form** (for a set whose text is not redistributed): `fallback/<dataset>.jsonl` with every field except
   the text (ids, `source`, options, answer, unit character offsets, evidence, the sha256 of each question and
-  document; rows whose text is shipped carry `question` and `document` inline). The missing text is rebuilt from the
+  context; rows whose text is shipped carry `question` and `document` inline). The missing text is rebuilt from the
   original release by `data/fetch_<dataset>.py`, which writes `texts/<dataset>.jsonl`; `jevidence.data` then
   assembles `<dataset>.jsonl` and accepts it only if it is byte-identical to the full file (same checksum):
 
@@ -105,7 +105,7 @@ python -m jevidence.data data          # assembles data/multirc.jsonl from data/
 ```
 
 Fetch scripts exist for: **MultiRC** (`data/fetch_multirc.py`). A fetch script for another set needs the original
-release, the set's source ids (`source`), and the document layout and question template described above; it must
+release, the set's source ids (`source`), and the context layout and question template described above; it must
 reproduce the released text exactly, which `document_sha256` and `question_sha256` check row by row. Questions
 rewritten during the label review carry their (our) question text in the fallback row; `FALLBACK.md` gives the
 layout rules per set.

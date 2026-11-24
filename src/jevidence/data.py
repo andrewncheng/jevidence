@@ -1,19 +1,21 @@
 """The seven evaluation sets (paper, Section 3 and Appendix A.4): download, checksums, loading.
 
-One JSONL file per dataset, one question per line:
+One JSONL file per dataset, one question per line, with the fields:
   id, dataset, question, options [{key, text}] (in prompt order), answer (the correct option key),
-  units (the document cut into units; "".join(units) is the document), evidence (indices of the marked units),
-  evidence_spans (the annotated character spans in the document), document_id (questions on the same document share
-  it; intervals resample it), source (where the question comes from in the original release).
+  units (the context cut into units; "".join(units) is the context), evidence (indices of the
+  marked units), evidence_spans (the annotated character spans in the context), document_id (equal
+  for questions that share a context; intervals resample it), source (where the question comes
+  from in the original release).
 
-A set whose text is not redistributed ships in the fallback form instead: fallback/<dataset>.jsonl holds every field
-except the text (unit character offsets, labels, ids, the sha256 of each question and document; rows whose text is
-shipped can carry "question" and "document" inline), and data/fetch_<dataset>.py rebuilds the missing text from the
-original release into texts/<dataset>.jsonl ({"id", "question", "document"} per line). `assemble` joins them into
+A set whose text is not redistributed ships in the fallback form instead. fallback/<dataset>.jsonl
+holds every field except the text (unit character offsets, labels, ids, the sha256 of each question
+and context; rows whose text is shipped can carry "question" and "document" inline).
+data/fetch_<dataset>.py rebuilds the missing text from the original release into
+texts/<dataset>.jsonl ({"id", "question", "document"} per line). `assemble` joins them into
 <dataset>.jsonl, byte-identical to the full file, so one checksum covers both forms.
 
-    python -m jevidence.data data --download     # download and unpack the data bundle into data/, then verify
-    python -m jevidence.data data                # assemble fallback-form sets, then verify every file
+    python -m jevidence.data data --download   # download, unpack into data/, then verify
+    python -m jevidence.data data              # assemble fallback-form sets, then verify every file
 """
 from __future__ import annotations
 
@@ -28,12 +30,14 @@ from pathlib import Path
 
 from .prompt import Option
 
-# PLACEHOLDER: the address of the data bundle (jevidence-data-v1.tar.gz) is set here once the data is hosted.
+# PLACEHOLDER: the address of the data bundle (jevidence-data-v1.tar.gz), set once it is hosted.
 DATA_URL = "https://PLACEHOLDER.invalid/jevidence-data-v1.tar.gz"
-DATASETS = ("multirc", "scifact", "contractnli", "hotpotqa", "finqa", "evidence_inference", "conditionalqa")
+DATASETS = ("multirc", "scifact", "contractnli", "hotpotqa", "finqa", "evidence_inference",
+            "conditionalqa")
+# Questions per dataset, 3,279 in all.
 QUESTIONS = {"multirc": 598, "scifact": 354, "contractnli": 206, "hotpotqa": 598, "finqa": 551,
-             "evidence_inference": 527, "conditionalqa": 445}                       # 3,279 in all
-FETCH_SCRIPTS = ("multirc",)                                                         # data/fetch_<dataset>.py
+             "evidence_inference": 527, "conditionalqa": 445}
+FETCH_SCRIPTS = ("multirc",)  # the datasets with a data/fetch_<dataset>.py
 SHA256 = {
     "multirc": "a6a078b3d201371478656fa8894cdfc1a0ce549ea5afaadc483c91467b1c5994",
     "scifact": "f1e1e6f6342261f1b2593aa40053f127159ab802ebc2809d6070f5c41d7be93a",
@@ -55,30 +59,36 @@ class Question:
     units: tuple[str, ...]
     evidence: tuple[int, ...]
     evidence_spans: tuple[tuple[int, int], ...]
-    document_id: str
+    document_id: str  # the data-file field: equal for questions that share a context
     source: dict
 
     @property
-    def document(self) -> str:
+    def context(self) -> str:
+        """Return the text the model decides from: the units joined."""
         return "".join(self.units)
 
 
 def path_of(dataset: str, data_dir: str | Path) -> Path:
+    """Return the path of a dataset's file in `data_dir`."""
     if dataset not in DATASETS:
         raise ValueError(f"unknown dataset {dataset!r}; choose from {DATASETS}")
     return Path(data_dir) / f"{dataset}.jsonl"
 
 
 def verify(dataset: str, data_dir: str | Path) -> None:
+    """Raise ValueError if the dataset's file differs from the released one."""
     path = path_of(dataset, data_dir)
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     if digest != SHA256[dataset]:
-        raise ValueError(f"{path}: sha256 {digest} does not match the released file ({SHA256[dataset]})")
+        raise ValueError(f"{path}: sha256 {digest} does not match the released file "
+                         f"({SHA256[dataset]})")
 
 
 def load(dataset: str, data_dir: str | Path = "data") -> list[Question]:
-    """All questions of one evaluation set, in file order, after verifying the file's checksum (a set in the
-    fallback form is assembled first)."""
+    """Load all questions of one evaluation set, in file order, after verifying the file's checksum.
+
+    A set in the fallback form is assembled first.
+    """
     if not path_of(dataset, data_dir).exists():
         assemble(dataset, data_dir)
     verify(dataset, data_dir)
@@ -86,29 +96,41 @@ def load(dataset: str, data_dir: str | Path = "data") -> list[Question]:
 
 
 def assemble(dataset: str, data_dir: str | Path) -> Path:
-    """Write <dataset>.jsonl from fallback/<dataset>.jsonl and, for the rows without their text inline, the fetched
-    texts/<dataset>.jsonl. Refuses to write anything that differs from the released file."""
+    """Write <dataset>.jsonl from the fallback form and return its path.
+
+    The rows come from fallback/<dataset>.jsonl; rows without their text inline take it from the
+    fetched texts/<dataset>.jsonl. Refuses to write anything that differs from the released file.
+    """
     root = Path(data_dir)
     fallback = root / "fallback" / f"{dataset}.jsonl"
     if not fallback.exists():
-        raise FileNotFoundError(f"{dataset}: neither {path_of(dataset, root)} nor {fallback} exists (see data/README.md)")
+        raise FileNotFoundError(f"{dataset}: neither {path_of(dataset, root)} nor {fallback} "
+                                "exists (see data/README.md)")
     rows = [json.loads(line) for line in fallback.read_text("utf-8").splitlines()]
     texts = {}
     if not all("document" in r for r in rows):
         fetched = root / "texts" / f"{dataset}.jsonl"
         if not fetched.exists():
-            how = (f"run data/fetch_{dataset}.py {root}" if dataset in FETCH_SCRIPTS else
-                   f"no fetch script exists for {dataset} (only for {', '.join(FETCH_SCRIPTS)})")
+            if dataset in FETCH_SCRIPTS:
+                how = f"run data/fetch_{dataset}.py {root}"
+            else:
+                how = f"no fetch script exists for {dataset} (only for {', '.join(FETCH_SCRIPTS)})"
             raise FileNotFoundError(f"{dataset}: {fetched} is missing; {how}; see data/README.md")
         texts = {t["id"]: t for t in map(json.loads, fetched.read_text("utf-8").splitlines())}
     lines = []
     for row in rows:
-        text = {**texts.get(row["id"], {}), **{k: row[k] for k in ("question", "document") if k in row}}
+        # The question and context text: from the row if it has them inline, else fetched.
+        inline = {k: row[k] for k in ("question", "document") if k in row}
+        text = {**texts.get(row["id"], {}), **inline}
         for field in ("question", "document"):
-            if hashlib.sha256(text[field].encode("utf-8")).hexdigest() != row[f"{field}_sha256"]:
-                raise ValueError(f"{dataset} {row['id']}: the fetched {field} differs from the released one")
-        full = {"id": row["id"], "dataset": row["dataset"], "question": text["question"], "options": row["options"],
-                "answer": row["answer"], "units": [text["document"][a:b] for a, b in row["unit_offsets"]],
+            digest = hashlib.sha256(text[field].encode("utf-8")).hexdigest()
+            if digest != row[f"{field}_sha256"]:
+                raise ValueError(
+                    f"{dataset} {row['id']}: the fetched {field} differs from the released one")
+        context = text["document"]
+        full = {"id": row["id"], "dataset": row["dataset"], "question": text["question"],
+                "options": row["options"], "answer": row["answer"],
+                "units": [context[a:b] for a, b in row["unit_offsets"]],
                 "evidence": row["evidence"], "evidence_spans": row["evidence_spans"],
                 "document_id": row["document_id"], "source": row["source"]}
         lines.append(json.dumps(full, ensure_ascii=False) + "\n")
@@ -121,22 +143,29 @@ def assemble(dataset: str, data_dir: str | Path) -> Path:
 
 
 def read(path: str | Path) -> list[Question]:
-    """Questions from any JSONL file in this format (no checksum; the evaluation fields may be absent)."""
+    """Read the questions of any JSONL file in this format, without a checksum.
+
+    The evaluation fields (dataset, answer, evidence, evidence_spans, document_id, source) may be
+    absent.
+    """
     out = []
     for line in Path(path).read_text(encoding="utf-8").splitlines():
         r = json.loads(line)
-        out.append(Question(r["id"], r.get("dataset", ""), r["question"],
-                            tuple(Option(o["key"], o["text"]) for o in r["options"]), r.get("answer", ""),
-                            tuple(r["units"]), tuple(r.get("evidence", ())),
-                            tuple(tuple(s) for s in r.get("evidence_spans", ())), r.get("document_id", r["id"]),
-                            r.get("source", {})))
+        out.append(Question(
+            id=r["id"], dataset=r.get("dataset", ""), question=r["question"],
+            options=tuple(Option(o["key"], o["text"]) for o in r["options"]),
+            answer=r.get("answer", ""), units=tuple(r["units"]),
+            evidence=tuple(r.get("evidence", ())),
+            evidence_spans=tuple(tuple(s) for s in r.get("evidence_spans", ())),
+            document_id=r.get("document_id", r["id"]), source=r.get("source", {})))
     return out
 
 
 def download(data_dir: str | Path) -> None:
-    """Download the data bundle and unpack it into data_dir."""
+    """Download the data bundle and unpack it into `data_dir`."""
     if "PLACEHOLDER" in DATA_URL:
-        raise RuntimeError("the data is not hosted yet (DATA_URL in jevidence/data.py is a placeholder)")
+        raise RuntimeError(
+            "the data is not hosted yet (DATA_URL in jevidence/data.py is a placeholder)")
     root = Path(data_dir)
     root.mkdir(parents=True, exist_ok=True)
     archive = root / Path(DATA_URL).name
@@ -146,24 +175,25 @@ def download(data_dir: str | Path) -> None:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(prog="python -m jevidence.data",
-                                 description="Verify the evaluation files (assembling sets that came in the fallback "
-                                             "form); exit code 1 if any is missing or differs from the release.")
+    description = ("Verify the evaluation files (assembling sets that came in the fallback form); "
+                   "exit code 1 if any is missing or differs from the release.")
+    ap = argparse.ArgumentParser(prog="python -m jevidence.data", description=description)
     ap.add_argument("data_dir", nargs="?", default="data")
     ap.add_argument("--download", action="store_true", help=f"first download and unpack {DATA_URL}")
-    a = ap.parse_args()
-    if a.download:
+    args = ap.parse_args()
+    if args.download:
         try:
-            download(a.data_dir)
+            download(args.data_dir)
         except (RuntimeError, OSError, tarfile.TarError) as error:
-            print(f"download failed: {error}; see data/README.md for the manual steps", file=sys.stderr)
+            print(f"download failed: {error}; see data/README.md for the manual steps",
+                  file=sys.stderr)
             return 1
     failed = []
     for name in DATASETS:
         try:
-            if not path_of(name, a.data_dir).exists():
-                assemble(name, a.data_dir)
-            verify(name, a.data_dir)
+            if not path_of(name, args.data_dir).exists():
+                assemble(name, args.data_dir)
+            verify(name, args.data_dir)
             print(f"ok      {name}")
         except (OSError, ValueError) as error:
             failed.append(name)

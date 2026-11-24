@@ -7,13 +7,13 @@ Read `README.md` first. This file is the map, the commands, the costs and the ru
 
 | step | file (under `src/jevidence/`) | what it does | paper |
 |---|---|---|---|
-| 1 | `segment.py` | document -> units (sentence/line rules, at most 64 units by merging the shortest neighbours) | App. A.6 |
+| 1 | `segment.py` | context -> units (sentence/line rules, at most 64 units by merging the shortest neighbours) | App. A.6 |
 | 2 | `prompt.py` | the two chat messages, the rendered prompt, and the unit of every prompt token | App. A.5, Eq. 2 |
 | 3 | `attention.py` | the global-attention layers and heads; A_t[j, h] captured during the forward pass | Eq. 2 |
 | 4 | `model.py` | `DecisionModel`: loads the pinned model; one pass gives the decision and A_t; leave-one-out | Sec. 2, Eq. 1 |
 | 5 | `probe.py` | B(x) = [A_T, mean of A_{T-1..T-K}], score = theta^T b_j; the training-free sum; probe files | Eq. 3, A.1-A.2 |
 | 6 | `pipeline.py` | `Jevidence`: steps 1-5 for one question (`DecisionModel` + `Probe`) | Sec. 2 |
-| - | `metrics.py` | marked units, Hit@k, Recall@k, AUROC, document-bootstrap intervals, per-record summaries | Sec. 3 |
+| - | `metrics.py` | marked units, Hit@k, Recall@k, AUROC, bootstrap intervals over contexts, per-record summaries | Sec. 3 |
 | - | `data.py` | the evaluation data: download, checksums, loading, assembling the fallback form | Sec. 3, A.4 |
 | - | `fit.py` | fitting theta (a re-implementation): per-question Pearson loss, selection criterion Q | App. A.1 |
 | - | `probes/<model>.json` | one released probe per model (K, H and weights); files with `"runnable": false` are weights only | App. A.1 |
@@ -72,7 +72,7 @@ the simplest way to parallelize leave-one-out. Run models only on a GPU machine 
   the order evidence, criterion, options; option descriptions `"<key>: <text>"`; letters A, B, ...), rendered by the
   model's own chat template with `add_generation_prompt=True, enable_thinking=False`, tokenized without added special
   tokens. Yes/no questions list `true` before `false`.
-- **Unit order is document order**, and the units tile the document (`"".join(units) == document`).
+- **Unit order is context order**, and the units tile the context (`"".join(units) == context`).
 - **Tokens of a unit** (`prompt.deletion_spans`): the characters that deleting the unit removes from the prompt, placed
   after the longest common prefix of the full and the shortened prompt. For about a quarter of the units this is the
   unit's own span shifted right by the few leading characters it shares with the next unit (e.g. `"The "`), so a
@@ -86,7 +86,7 @@ the simplest way to parallelize leave-one-out. Run models only on a GPU machine 
 - **Decision**: float32 logits of the single-token letter forms `"L"` and `" L"` from the final hidden state (with
   the model's final logit soft-capping), a float64 softmax over the forms of the question's letters, summed per
   letter. The decision is the first maximum.
-- **Leave-one-out** re-renders and re-tokenizes the prompt without the unit (an empty document becomes
+- **Leave-one-out** re-renders and re-tokenizes the prompt without the unit (an empty context becomes
   `"(no evidence)"`); the decision of the full input is held fixed.
 - **Ties** in a ranking go to the lower unit index (stable sort); AUROC counts ties as one half.
 - **Metrics** are averaged with equal weight per question over the 3,279 marked questions.
@@ -113,7 +113,7 @@ each of the four base LLMs):
 - `reproduce_table.py`: every cell passes, largest difference below 0.0001 points.
 
 On an A100 `qwen3.5-4b` also passed every cell and `gemma4-12b` passed 54 of 56 (the two misses are the training-free
-sum), with a few changed decisions and top-ranked units (README, "Hardware and numerical tolerance").
+sum), with a few changed decisions and top-ranked units (README, "Results by GPU").
 
 ## Adding a model
 

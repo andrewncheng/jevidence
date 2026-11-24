@@ -1,4 +1,4 @@
-"""Jevidence: one evidence score per document unit from the decision model's own forward pass."""
+"""Jevidence: one evidence score per context unit from the decision model's own forward pass."""
 from .model import DecisionModel
 from .pipeline import Jevidence, Result
 from .probe import Probe
