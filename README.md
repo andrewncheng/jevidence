@@ -178,7 +178,21 @@ python scripts/evaluate.py --model qwen3.5-4b           # 2. score all 3,279 que
 python scripts/reproduce_table.py --model qwen3.5-4b    # 3. compare with the paper's numbers
 ```
 
-Step 3 prints pass or fail for every number. These are the numbers you should get:
+Step 3 compares your run with the paper. For every number, it prints the value you got (`ours`), the paper's value
+(`expected`) and the difference. A line is marked `pass` when the two are within 1.0 percentage point:
+
+```text
+qwen3.5-4b: ours vs expected, percent; a cell passes if |diff| <= 1.0 points
+method             dataset             metric         ours expected    diff  result
+jevidence          multirc             hit@1         63.38    63.38   +0.00  pass
+jevidence          multirc             recall@5      76.59    76.59   +0.00  pass
+jevidence          multirc             auroc         80.07    80.07   -0.00  pass
+...
+56/56 cells pass; table written to results/qwen3.5-4b/table.json
+```
+
+If the last line says that all cells pass, you have reproduced the paper's numbers for that model. The headline
+numbers are:
 
 <p align="center">
   <picture>
