@@ -4,7 +4,7 @@
 <text x="32" y="61" font-size="13" fill="#c3c2b7">Hit@1 in percent, 3,279 questions from seven datasets. Higher is better.</text>
 <circle cx="196" cy="84" r="6" fill="#898781"/><text x="208" y="88" font-size="13" fill="#c3c2b7">Leave-one-out</text>
 <circle cx="318" cy="84" r="6" fill="#3987e5"/><text x="330" y="88" font-size="13" fill="#c3c2b7">Jevidence</text>
-<text x="700" y="71" font-size="12" font-weight="600" fill="#c3c2b7" letter-spacing="0.6">RUN TIME, ONE H200</text>
+<text x="700" y="71" font-size="11.5" font-weight="600" fill="#c3c2b7" letter-spacing="0.6">TIME FOR ALL 3,279 QUESTIONS</text>
 <text x="700" y="88" font-size="13" fill="#c3c2b7">Jevidence</text><text x="790" y="88" font-size="13" fill="#c3c2b7">Leave-one-out</text>
 <line x1="246.2" y1="106" x2="246.2" y2="284" stroke="#2c2c2a" stroke-width="1"/>
 <text x="246.2" y="302" font-size="12" fill="#898781" text-anchor="middle">60</text>

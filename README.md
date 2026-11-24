@@ -213,12 +213,13 @@ Appendix B.2):
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/results-dark.svg">
-    <img src="assets/results.svg" width="92%" alt="Hit@1 of Jevidence and leave-one-out on the four models, with run times; the same numbers are in a table below">
+    <img src="assets/results.svg" width="92%" alt="Hit@1 of Jevidence and leave-one-out on the four models, with the time to run all 3,279 questions; the same numbers are in a table below">
   </picture>
 </p>
 
-Hit@1 is the percentage of questions whose top-ranked unit was marked as evidence by human annotators. Run times
-cover all 3,279 questions on one NVIDIA H200, without model loading.
+Hit@1 is the percentage of questions whose top-ranked unit was marked as evidence by human annotators. The times
+are for step 2 as a whole: all 3,279 questions on one NVIDIA H200, without model loading. That is 0.1 to 0.3 seconds
+per question, nearly all of it the model's own forward pass.
 
 Step 2 also reports Recall@5, AUROC, the model's accuracy, and a baseline without fitted weights (the training-free
 sum; paper, Appendix A.2), for each dataset and for all questions together. Two options:
@@ -230,7 +231,7 @@ sum; paper, Appendix A.2), for each dataset and for all questions together. Two 
 <summary><b>The numbers in the chart, as a table</b></summary>
 <br>
 
-| Model | Jevidence Hit@1 | Leave-one-out Hit@1 | Run time, step 2 | Run time, step 2 with `--loo` |
+| Model | Jevidence Hit@1 | Leave-one-out Hit@1 | Time for all 3,279 questions | Same, with `--loo` |
 |---|---:|---:|---:|---:|
 | `qwen3.5-4b` | **73.8** | 66.3 | 7 min | 4.6 h |
 | `gemma4-12b` | **89.0** | 63.9 | 6 min | 5.0 h |
