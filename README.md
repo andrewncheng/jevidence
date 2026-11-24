@@ -15,7 +15,7 @@
   <a href="#quick-start">Quick start</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#reproduce-the-paper">Reproduce the paper</a> ·
-  <a href="#system-one-models">System One models</a> ·
+  <a href="#models">Models</a> ·
   <a href="#data">Data</a> ·
   <a href="#citation">Citation</a>
 </b></p>
@@ -33,7 +33,7 @@ Code for the paper *Jevidence: Evidence for System One Model Decisions*.
 ## Installation
 
 Requirements: Linux, Python 3.12, and one NVIDIA GPU with a driver that supports CUDA 13. The GPU memory needed
-depends on the model: 16 to 80 GB (see [Models](#quick-start)).
+depends on the model: 16 to 80 GB (see [Models](#models)).
 
 ```bash
 git clone https://github.com/andrewncheng/jevidence.git && cd jevidence
@@ -92,22 +92,13 @@ decision: true [0.999 0.001]
 A question can have 2 to 16 options, shown to the model as letters A to P; more than 16 raises an error. This is a
 default, not a limit of the method. It is inherited from the Jeff 1.1 System One models (Jeff-1.1-Large,
 Jeff-1.1-Medium, Jeff-1.1-Qwen-27B and Jeff-1.1-Qwen-4B), each of which has a decision head with 16 outputs, and the
-prompt format keeps it. The four open models here have no decision head: their
+prompt format keeps it. The base LLMs have no decision head: their
 decision is read from the probabilities of the letter tokens, so the cap could be raised for them.
 
 Scores are comparable within one question only. To supply your own units, pass them as a list of strings in
 context order: `jev(question, options, units=[...])`.
 
-**Models**
-
-| Name | Hugging Face model | Minimum GPU memory |
-|---|---|---:|
-| `qwen3.5-4b` | [Qwen/Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B) | 16 GB |
-| `gemma4-12b` | [google/gemma-4-12B-it](https://huggingface.co/google/gemma-4-12B-it) | 32 GB |
-| `qwen3.6-27b` | [Qwen/Qwen3.6-27B](https://huggingface.co/Qwen/Qwen3.6-27B) | 80 GB |
-| `gemma4-31b` | [google/gemma-4-31B-it](https://huggingface.co/google/gemma-4-31B-it) | 80 GB |
-
-Tested on an NVIDIA H200 (all four models) and an A100 (the first two).
+This example uses `qwen3.5-4b`. Every model that has a probe is listed under [Models](#models).
 
 <details>
 <summary><b>The prompt the model reads</b></summary>
@@ -171,7 +162,8 @@ In the code ([`probe.py`](src/jevidence/probe.py)): `result.attention` is $A$, `
 
 ## Reproduce the paper
 
-Three steps, run in order from the repository root. The examples use `qwen3.5-4b`; any of the four model names works.
+Three steps, run in order from the repository root. The examples use `qwen3.5-4b`; any model marked as running
+under [Models](#models) works.
 
 **Step 1. Download the evaluation data.**
 
@@ -253,21 +245,34 @@ Every Jevidence row passed.
 
 </details>
 
-## System One models
+## Models
 
-A System One model is a language model tuned to answer decision questions in a single forward pass. The paper
-evaluates Jevidence on these:
+The paper evaluates Jevidence on two groups of models:
 
-| Family | Models in the paper | Hugging Face |
-|---|---|---|
-| **Jeff 1.1** | Jeff-1.1-Large, Jeff-1.1-Medium, Jeff-1.1-Qwen-27B, Jeff-1.1-Qwen-4B | [jgeuter/jeff-11](https://huggingface.co/collections/jgeuter/jeff-11) |
-| **Perplexity Decider v1.3** | Decider v1.3 (27B), Decider Flash v1.3 (4B). They also provide Locate, the evidence extractor the paper compares with. | [perplexity-ai/decider-v13](https://huggingface.co/collections/perplexity-ai/decider-v13) |
-| **d3** | d3 | [vllm-sr/d3](https://huggingface.co/vllm-sr/d3) |
-| **basal-omni** | basal-omni-1.0-ultra | [Remek/basal-omni-1.0-ultra](https://huggingface.co/Remek/basal-omni-1.0-ultra) |
-| **StartLux** | StartLux-Decision-v1.1-27B-Instant | [startlux-models/StartLux-Decision-v1.1-27B-Instant](https://huggingface.co/startlux-models/StartLux-Decision-v1.1-27B-Instant) |
+- **System One models**: language models tuned to answer decision questions in a single forward pass.
+- **Base LLMs**: ordinary open models, prompted to answer the same questions.
 
-The probes in this repository are for the four open base models listed under [Quick start](#quick-start). Probes for
-the System One models are not included.
+Each model has its own probe. The probe name is the argument to `Jevidence.load(...)`.
+
+| Model | Probe name | Runs with this release | Minimum GPU memory | Hugging Face |
+|---|---|---|---:|---|
+| **System One models** | | | | |
+| Jeff-1.1-Large | not yet included <!-- TODO(probe) --> | no | | [Jeff 1.1](https://huggingface.co/collections/jgeuter/jeff-11) |
+| Jeff-1.1-Medium | not yet included <!-- TODO(probe) --> | no | | [Jeff 1.1](https://huggingface.co/collections/jgeuter/jeff-11) |
+| Jeff-1.1-Qwen-27B | not yet included <!-- TODO(probe) --> | no | | [Jeff 1.1](https://huggingface.co/collections/jgeuter/jeff-11) |
+| Jeff-1.1-Qwen-4B | not yet included <!-- TODO(probe) --> | no | | [Jeff 1.1](https://huggingface.co/collections/jgeuter/jeff-11) |
+| Decider v1.3 (27B) | not yet included <!-- TODO(probe) --> | no | | [Decider v1.3](https://huggingface.co/collections/perplexity-ai/decider-v13) |
+| Decider Flash v1.3 (4B) | not yet included <!-- TODO(probe) --> | no | | [Decider v1.3](https://huggingface.co/collections/perplexity-ai/decider-v13) |
+| d3 | not yet included <!-- TODO(probe) --> | no | | [vllm-sr/d3](https://huggingface.co/vllm-sr/d3) |
+| basal-omni-1.0-ultra | not yet included <!-- TODO(probe) --> | no | | [Remek/basal-omni-1.0-ultra](https://huggingface.co/Remek/basal-omni-1.0-ultra) |
+| StartLux-Decision-v1.1-27B-Instant | not yet included <!-- TODO(probe) --> | no | | [startlux-models/StartLux-Decision-v1.1-27B-Instant](https://huggingface.co/startlux-models/StartLux-Decision-v1.1-27B-Instant) |
+| **Base LLMs** | | | | |
+| Qwen3.5-4B | `qwen3.5-4b` | yes | 16 GB | [Qwen/Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B) |
+| Gemma-4-12B | `gemma4-12b` | yes | 32 GB | [google/gemma-4-12B-it](https://huggingface.co/google/gemma-4-12B-it) |
+| Qwen3.6-27B | `qwen3.6-27b` | yes | 80 GB | [Qwen/Qwen3.6-27B](https://huggingface.co/Qwen/Qwen3.6-27B) |
+| Gemma-4-31B | `gemma4-31b` | yes | 80 GB | [google/gemma-4-31B-it](https://huggingface.co/google/gemma-4-31B-it) |
+
+Base LLMs were tested on an NVIDIA H200 (all four) and an A100 (Qwen3.5-4B and Gemma-4-12B).
 
 **Limits inherited from Jeff 1.1.** The released code keeps the Jeff 1.1 input format so that prompts match what the
 probes were fitted with. Three things follow:
