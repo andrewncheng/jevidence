@@ -105,16 +105,12 @@ on the model).
 **Features.** Each unit gets $2H$ numbers: its attention at $T$, followed by its average attention over the $K$
 positions before $T$.
 
-```math
-b_j = \Big[\, A_T[j, :] \;\Big|\; \frac{1}{K} \sum_{k=1}^{K} A_{T-k}[j, :] \,\Big] \in \mathbb{R}^{2H}
-```
+$$b_j = \left[\ A_T[j, :] \ \middle|\ \frac{1}{K} \sum_{k=1}^{K} A_{T-k}[j, :] \ \right] \in \mathbb{R}^{2H}$$
 
 **Score.** The score of a unit is a weighted sum of its features. The weights $\theta$ are the probe; there is no
 bias term.
 
-```math
-s_j = \theta^\top b_j
-```
+$$s_j = \theta^\top b_j$$
 
 **In the code.** Both formulas are these two functions in [`probe.py`](src/jevidence/probe.py). The tensor
 `attention` holds $A$ with shape `[positions, units, heads]`, where `attention[0]` is $A_T$ and `attention[k]` is
