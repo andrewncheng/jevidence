@@ -45,8 +45,14 @@ To check that the install works, run the tests. They take under a minute, need n
 python -m pytest
 ```
 
-You should see a line like `38 passed, 7 skipped`. The skipped tests need the evaluation data and run once it is in
-`data/`.
+You should see a line like `38 passed, 7 skipped`. The skipped tests need the evaluation data. To get it:
+
+```bash
+python -m jevidence.data data --download     # the seven evaluation datasets, unpacked into data/ and checked
+```
+
+The data is only needed for those tests and to [reproduce the paper](#reproduce-the-paper); the quick start below
+runs without it.
 
 ## Quick start
 
