@@ -105,9 +105,15 @@ Tested on an NVIDIA H200 (all four models) and an A100 (the first two).
 <summary><b>The prompt the model reads</b></summary>
 <br>
 
-Jevidence builds the prompt from your three inputs; you do not write it. It is a chat with two messages. The system
-message is fixed. The user message is one JSON object: the context under `"evidence"`, the question under
-`"criterion"`, and the options lettered A, B, ... in the order given. For the example above:
+Jevidence automatically builds the prompt from your three inputs. These models take their input as a list of
+messages, each with a role, as in a chat. Jevidence sends two messages:
+
+1. A **system** message: a fixed instruction, the same for every question.
+2. A **user** message: one JSON object holding your inputs. The context goes under `"evidence"`, the question under
+   `"criterion"`, and the options are lettered A, B, ... in the order given.
+
+The model's reply would be the third message. Jevidence reads the model's answer and its attention at the point
+where that reply starts. For the example above, the two messages are:
 
 ```text
 system:
