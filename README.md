@@ -138,8 +138,8 @@ Yes, the model receives your inputs as JSON text. The prompt is a chat with two 
 written compactly on a single line; it is spread over several lines here only so it is easy to read.
 
 The names inside the JSON are fixed: your context goes under `"evidence"`, your question under `"criterion"`, and
-each option becomes a lettered entry under `"options"`. The models were tuned and the probes fitted with exactly this
-layout, which is why Jevidence builds it for you. The code is [`prompt.py`](src/jevidence/prompt.py).
+each option becomes a lettered entry under `"options"`. The probes were fitted with exactly this layout, which is why
+Jevidence builds it for you. The code is [`prompt.py`](src/jevidence/prompt.py).
 
 </details>
 
