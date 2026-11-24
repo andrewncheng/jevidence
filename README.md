@@ -94,16 +94,45 @@ The weights are fitted so that the scores imitate leave-one-out, which deletes o
 much the model's answer changes. No human-marked evidence is used for fitting.
 
 <details>
-<summary><b>The same thing in symbols</b></summary>
+<summary><b>The math, next to the code</b></summary>
 <br>
 
-`T` is the last position of the prompt, where the model gives its answer. `K` is how many positions before `T` are
-also read (3 to 15, depending on the model).
+**What is measured.** $A_t[j, h]$ is the attention that head $h$ pays, from prompt position $t$, to the tokens of
+unit $j$ (summed over the unit's tokens). $T$ is the last position of the prompt, where the model gives its answer.
+$H$ is the number of heads that are read, and $K$ is how many positions before $T$ are also read (3 to 15, depending
+on the model).
 
-```text
-features of unit j    b_j = [ attention at T | mean attention at T-1 ... T-K ]    one value per attention head
-score of unit j       s_j = theta · b_j                                          theta is the probe
+**Features.** Each unit gets $2H$ numbers: its attention at $T$, followed by its average attention over the $K$
+positions before $T$.
+
+```math
+b_j = \Big[\, A_T[j, :] \;\Big|\; \frac{1}{K} \sum_{k=1}^{K} A_{T-k}[j, :] \,\Big] \in \mathbb{R}^{2H}
 ```
+
+**Score.** The score of a unit is a weighted sum of its features. The weights $\theta$ are the probe; there is no
+bias term.
+
+```math
+s_j = \theta^\top b_j
+```
+
+**In the code.** Both formulas are these two functions in [`probe.py`](src/jevidence/probe.py). The tensor
+`attention` holds $A$ with shape `[positions, units, heads]`, where `attention[0]` is $A_T$ and `attention[k]` is
+$A_{T-k}$; `window` is $K$.
+
+```python
+def features(attention, window):                      # b_j for every unit: shape [units, 2H]
+    return torch.cat([attention[0],                       # A_T
+                      attention[1:window + 1].mean(0)],   # mean of A_{T-1} ... A_{T-K}
+                     dim=1)
+
+def linear_scores(attention, window, theta):          # s_j for every unit: shape [units]
+    b = features(attention, window).double()
+    return (b @ torch.as_tensor(theta, dtype=torch.float64, device=b.device)).cpu().numpy()
+```
+
+After a call, the same pieces are on the result and the probe: `result.attention` is $A$, `jev.probe.window` is
+$K$, `jev.probe.theta` is $\theta$, and `result.scores` is $s$.
 
 </details>
 
