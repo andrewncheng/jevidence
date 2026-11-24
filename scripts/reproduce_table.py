@@ -53,15 +53,17 @@ def main() -> int:
               "on all datasets without --limit", file=sys.stderr)
         return 1
     rows = compare(records, expected, expected["tolerance_pp"])
-    print(f"{a.model}: ours vs expected, percent; a cell passes if |diff| <= {expected['tolerance_pp']} points")
-    print(f"{'method':<19}{'dataset':<20}{'metric':<10}{'ours':>9}{'expected':>9}{'diff':>8}  result")
+    print(f"{a.model}: your run against the paper, in percent. "
+          f"A row passes if the two values differ by at most {expected['tolerance_pp']} points.\n")
+    print(f"| {'method':<17} | {'dataset':<18} | {'metric':<8} | {'yours':>6} | {'paper':>6} | {'diff':>6} | result |")
+    print(f"|{'-' * 19}|{'-' * 20}|{'-' * 10}|{'-' * 8}|{'-' * 8}|{'-' * 8}|--------|")
     for r in rows:
-        print(f"{r['method']:<19}{r['dataset']:<20}{r['metric']:<10}{r['ours']:9.2f}{r['expected']:9.2f}"
-              f"{r['diff']:+8.2f}  {'pass' if r['pass'] else 'FAIL'}")
+        print(f"| {r['method']:<17} | {r['dataset']:<18} | {r['metric']:<8} | {r['ours']:6.2f} | {r['expected']:6.2f} "
+              f"| {r['diff']:+6.2f} | {'pass' if r['pass'] else 'FAIL':<6} |")
     failed = sum(not r["pass"] for r in rows)
     (folder / "table.json").write_text(json.dumps({"model": a.model, "tolerance_pp": expected["tolerance_pp"],
                                                    "cells": rows, "failed": failed}, indent=1) + "\n")
-    print(f"{len(rows) - failed}/{len(rows)} cells pass; table written to {folder / 'table.json'}")
+    print(f"\n{len(rows) - failed} of {len(rows)} rows pass. Table written to {folder / 'table.json'}")
     return 1 if failed else 0
 
 

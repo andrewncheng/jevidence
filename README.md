@@ -191,21 +191,23 @@ python scripts/reproduce_table.py --model qwen3.5-4b    # 3. compare your number
 Step 1 needs the evaluation-data link under [Models and data](#models-and-data); until that link is set, it exits
 with an error.
 
-Step 3 prints one line per number. A number is one method on one dataset under one metric, and the script calls it a
-cell. Each line shows your value (`ours`), the paper's value (`expected`) and their difference, and passes if the
-difference is at most 1.0 percentage point.
+Step 3 prints a table with one row per number: one method on one dataset under one metric. Each row shows your
+value, the paper's value and their difference, and passes if the difference is at most 1.0 percentage point.
 
 ```text
-qwen3.5-4b: ours vs expected, percent; a cell passes if |diff| <= 1.0 points
-method             dataset             metric         ours expected    diff  result
-jevidence          multirc             hit@1         63.38    63.38   +0.00  pass
-jevidence          multirc             recall@5      76.59    76.59   +0.00  pass
-jevidence          multirc             auroc         80.07    80.07   -0.00  pass
+qwen3.5-4b: your run against the paper, in percent. A row passes if the two values differ by at most 1.0 points.
+
+| method            | dataset            | metric   |  yours |  paper |   diff | result |
+|-------------------|--------------------|----------|--------|--------|--------|--------|
+| jevidence         | multirc            | hit@1    |  63.38 |  63.38 |  +0.00 | pass   |
+| jevidence         | multirc            | recall@5 |  76.59 |  76.59 |  +0.00 | pass   |
+| jevidence         | multirc            | auroc    |  80.07 |  80.07 |  -0.00 | pass   |
 ...
-56/56 cells pass; table written to results/qwen3.5-4b/table.json
+
+56 of 56 rows pass. Table written to results/qwen3.5-4b/table.json
 ```
 
-`56/56 cells pass` means the paper's numbers for that model are reproduced. The main ones (paper, Figure 3 and
+`56 of 56 rows pass` means the paper's numbers for that model are reproduced. The main ones (paper, Figure 3 and
 Appendix B.2):
 
 <p align="center">
@@ -243,7 +245,7 @@ sum; paper, Appendix A.2), for each dataset and for all questions together. Two 
 
 On an NVIDIA H200 the numbers match the paper exactly. On other GPUs they can differ by about one point.
 
-| GPU | Model | Cells that pass | Decisions that differ from the paper |
+| GPU | Model | Rows that pass | Decisions that differ from the paper |
 |---|---|---:|---:|
 | H200 | `qwen3.5-4b` | 56 of 56 | 0 of 3,279 |
 | H200 | `gemma4-12b` | 56 of 56 | 0 of 3,279 |
@@ -251,7 +253,7 @@ On an NVIDIA H200 the numbers match the paper exactly. On other GPUs they can di
 | A100 | `gemma4-12b` | 54 of 56 | 27 of 3,279 |
 
 The two A100 failures are the training-free sum on MultiRC and ConditionalQA, 1.0 and 1.1 points from the paper.
-Every Jevidence cell passed.
+Every Jevidence row passed.
 
 </details>
 
