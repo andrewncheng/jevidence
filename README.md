@@ -1,8 +1,8 @@
 <h1 align="center">Jevidence</h1>
 
 <p align="center">
-  Find the sentences a language model based its decision on,<br>
-  in the same forward pass that made the decision.
+  Enabling fast evidence retrieval one decision ,<br>
+  at a time.
 </p>
 
 <p align="center">
