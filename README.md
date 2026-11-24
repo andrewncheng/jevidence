@@ -134,15 +134,15 @@ The JSON is sent on a single line; it is indented here for reading. The probes w
 Each call `jev(question, options, context)` does three things, in this order:
 
 1. The context is cut into units (sentences, lines or table rows) by the paper's rule-based segmentation,
-   [`segment.py`](src/jevidence/segment.py). If there are more than 64 units, the shortest neighbouring units are
-   merged until 64 remain.
+   [`segment.py`](src/jevidence/segment.py). By default, if there are more than 64 units, the shortest neighbouring units are
+   merged until 64 remain. 
 2. The model runs once. Jevidence records how much attention each unit receives from the last positions of the
    prompt, where the model forms its answer.
-3. Each unit's score is a weighted sum of the attention it received. The weights are the probe: 256 to 768 numbers
+3. Each unit's score is a weighted sum of the attention it received. The weights are the probe with 256 to 768 parameters
    per model, stored in [`src/jevidence/probes/`](src/jevidence/probes).
 
-The probe is fitted to reproduce leave-one-out scores: the change in the model's answer when one unit is deleted.
-Fitting uses no human-marked evidence.
+
+Fitting the probe uses no human-marked evidence in our experimental set-up.
 
 <details>
 <summary><b>The math, next to the code</b></summary>
