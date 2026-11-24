@@ -16,8 +16,8 @@
 
   <line x1="330" y1="28" x2="330" y2="302" stroke="#d8dee4"/>
 
-  <!-- document -->
-  <text x="358" y="44" font-size="12" font-weight="600" fill="#57606a" letter-spacing="1">DOCUMENT, RANKED BY JEVIDENCE</text>
+  <!-- context -->
+  <text x="358" y="44" font-size="12" font-weight="600" fill="#57606a" letter-spacing="1">CONTEXT, RANKED BY JEVIDENCE</text>
 
   <rect x="358" y="60" width="530" height="48" rx="8" fill="#f6f8fa"/>
   <text x="376" y="89" font-size="14.5" fill="#6e7781">The trial enrolled 120 adults with hypertension.</text>

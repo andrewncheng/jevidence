@@ -20,11 +20,11 @@
 </b></p>
 
 <p align="center">
-  <img src="assets/teaser.svg" width="92%" alt="A question, the model's decision, and the document with its two top-ranked sentences highlighted">
+  <img src="assets/teaser.svg" width="92%" alt="A question, the model's decision, and the context with its two top-ranked sentences highlighted">
 </p>
 
-A language model is given a document, a question and a few answer options, and picks one. Jevidence shows which
-sentences of the document that choice rests on. It reads the attention the model already computed while deciding, so
+A language model is given a context (a passage of text), a question and a few answer options, and picks one.
+Jevidence shows which sentences of the context that choice rests on. It reads the attention the model already computed while deciding, so
 it needs no second model call.
 
 This is the code for the paper *Fast evidence localization for System One models*.
@@ -49,10 +49,10 @@ jev = Jevidence.load("qwen3.5-4b")    # downloads the model (9 GB) on first use
 
 question = "Claim: the drug lowered blood pressure. Does the document support the claim?"
 options = [("true", "The document supports the claim."), ("false", "The document does not support the claim.")]
-document = ("The trial enrolled 120 adults with hypertension. After eight weeks, systolic blood pressure fell by "
-            "12 mmHg in the drug group.\nThe placebo group showed no change. Side effects were mild.")
+context = ("The trial enrolled 120 adults with hypertension. After eight weeks, systolic blood pressure fell by "
+           "12 mmHg in the drug group.\nThe placebo group showed no change. Side effects were mild.")
 
-result = jev(question, options, document)
+result = jev(question, options, context)
 
 print("decision:", result.decision, result.probs.round(3))
 for j in result.top(2):
@@ -67,7 +67,7 @@ decision: true [0.999 0.001]
 
 A higher score means the sentence is more likely to be evidence. Scores can be compared within one question, not
 across questions. To use your own sentences instead of the built-in splitting, pass `units=[...]` in place of the
-document.
+context.
 
 Four models are supported:
 
@@ -80,11 +80,12 @@ Four models are supported:
 
 ## How it works
 
-One call, `jev(question, options, document)`, does three things in order. They are steps inside that call, not
+One call, `jev(question, options, context)`, does three things in order. They are steps inside that call, not
 commands you run.
 
-1. It cuts the document into units: sentences, lines or table rows.
-2. It runs the model once. While the model works out its answer, it pays attention to some parts of the document
+1. It cuts the context into units (sentences, lines or table rows) with the paper's rule-based segmentation,
+   [`segment.py`](src/jevidence/segment.py). A context with more than 64 units has its shortest neighbours merged.
+2. It runs the model once. While the model works out its answer, it pays attention to some parts of the context
    more than others. Jevidence records how much attention each unit receives at the end of the prompt.
 3. It gives each unit a score, which is a weighted sum of the attention that unit received. The weights are the
    probe: 256 to 768 numbers per model, stored as a JSON file in [`src/jevidence/probes/`](src/jevidence/probes).

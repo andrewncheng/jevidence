@@ -1,7 +1,7 @@
 """One question, from text to a decision and one score per unit, in a single forward pass (paper, Section 2).
 
     jev = Jevidence.load("qwen3.5-4b")
-    result = jev(question, options, document)
+    result = jev(question, options, context)
     result.decision, result.top(3)
 """
 from __future__ import annotations
@@ -57,11 +57,11 @@ class Jevidence:
         p = Probe.load(probe)
         return cls(p, DecisionModel.load(p.hf_id, p.revision, device, model_path))
 
-    def __call__(self, question: str, options: list, document: str | None = None,
+    def __call__(self, question: str, options: list, context: str | None = None,
                  units: list[str] | None = None) -> Result:
         """Decide and score the units. Options are Option(key, text), (key, text) pairs or {"key", "text"} dicts.
-        Give the document (it is segmented) or its units (used as given)."""
-        units = list(units) if units is not None else segment(document)
+        Give the context, i.e. the document text (it is segmented), or its units (used as given)."""
+        units = list(units) if units is not None else segment(context)
         options = [as_option(o) for o in options]
         out = self.decision_model.run(question, options, units, max(self.probe.window, TRAINING_FREE_WINDOW) + 1)
         return Result(options, out.probs, units, self.probe.scores(out.attention), out.attention)
