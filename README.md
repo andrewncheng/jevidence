@@ -237,7 +237,7 @@ Every Jevidence row passed.
 |---|---|---|
 | **Evaluation data** | the seven evaluation datasets: 3,279 questions with human-marked evidence | <img alt="LINK MISSING" src="https://img.shields.io/badge/LINK%20MISSING-add%20before%20release-red"> <!-- TODO(link): evaluation data --> |
 | **Training data** | 44,747 training and 2,320 development questions with each model's leave-one-out scores, used to fit the probes | <img alt="LINK MISSING" src="https://img.shields.io/badge/LINK%20MISSING-add%20before%20release-red"> <!-- TODO(link): training data --> |
-| **Post-trained models** | the paper's four models that are post-trained to answer decision questions | [Jeff-1.1-Large](https://huggingface.co/jgeuter/Jeff-1.1-Large) · [Jeff-1.1-Medium](https://huggingface.co/jgeuter/Jeff-1.1-Medium) · [Jeff-1.1-Qwen-27B](https://huggingface.co/jgeuter/Jeff-1.1-Qwen-27B) · [Jeff-1.1-Qwen-4B](https://huggingface.co/jgeuter/Jeff-1.1-Qwen-4B) |
+| **Post-trained models** | the paper's four models that are post-trained to answer decision questions: Jeff-1.1-Large, Jeff-1.1-Medium, Jeff-1.1-Qwen-27B and Jeff-1.1-Qwen-4B | [Jeff 1.1 on Hugging Face](https://huggingface.co/collections/jgeuter/jeff-11-6ada6708f3ed49beaf0f97ae) |
 
 The format of the evaluation files is described in [`data/README.md`](data/README.md).
 
