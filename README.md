@@ -143,7 +143,7 @@ Each call `jev(question, options, context)` does three things, in this order:
    [`src/jevidence/probes/`](src/jevidence/probes).
 
 
-Fitting the probe uses no human-marked evidence in our experimental set-up.
+Fitting the probe uses no human-annotated evidence in our experimental set-up.
 
 <details>
 <summary><b>The math</b></summary>
