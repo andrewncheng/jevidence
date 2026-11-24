@@ -80,19 +80,31 @@ Four models are supported:
 
 ## How it works
 
-1. **Split.** The document is cut into units: sentences, lines or table rows.
-2. **Read.** The model runs once. At the last position of the prompt, `T`, and at the `K` positions before it, we
-   record how much each attention head attends to each unit.
-3. **Score.** Each unit's score is a weighted sum of those attention values. The weights are the probe.
+One call, `jev(question, options, document)`, does three things in order. They are steps inside that call, not
+commands you run.
+
+1. It cuts the document into units: sentences, lines or table rows.
+2. It runs the model once. While the model works out its answer, it pays attention to some parts of the document
+   more than others. Jevidence records how much attention each unit receives at the end of the prompt.
+3. It gives each unit a score, which is a weighted sum of the attention that unit received. The weights are the
+   probe: 256 to 768 numbers per model, stored as a JSON file in [`src/jevidence/probes/`](src/jevidence/probes).
+
+The weights are fitted so that the scores imitate leave-one-out, which deletes one unit at a time and measures how
+much the model's answer changes. No human-marked evidence is used for fitting.
+
+<details>
+<summary><b>The same thing in symbols</b></summary>
+<br>
+
+`T` is the last position of the prompt, where the model gives its answer. `K` is how many positions before `T` are
+also read (3 to 15, depending on the model).
 
 ```text
-features of unit j    b_j = [ attention at T | mean attention at T-1 ... T-K ]
-score of unit j       s_j = theta · b_j
+features of unit j    b_j = [ attention at T | mean attention at T-1 ... T-K ]    one value per attention head
+score of unit j       s_j = theta · b_j                                          theta is the probe
 ```
 
-The probe is small: 256 to 768 weights, stored as a JSON file in [`src/jevidence/probes/`](src/jevidence/probes).
-It is fitted to imitate leave-one-out, which deletes one unit at a time and measures how much the model's answer
-changes. No human-marked evidence is used for fitting.
+</details>
 
 ## Reproduce the paper
 
