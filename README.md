@@ -35,7 +35,7 @@ Requirements: Linux, Python 3.12, and one NVIDIA GPU with a driver that supports
 depends on the model: 16 to 80 GB (see [Models](#quick-start)).
 
 ```bash
-git clone <this repository> jevidence && cd jevidence
+git clone https://github.com/andrewncheng/jevidence.git && cd jevidence
 python3.12 -m venv .venv && source .venv/bin/activate
 pip install --extra-index-url https://download.pytorch.org/whl/cu130 -e ".[test]"
 python -m pytest     # checks the install: under a minute, no GPU, no downloads
