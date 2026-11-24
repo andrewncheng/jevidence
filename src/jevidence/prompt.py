@@ -18,7 +18,7 @@ import numpy as np
 SYSTEM = ("Apply the supplied criterion to the supplied evidence. Choose exactly one listed option. "
           "Respond with only its uppercase letter, with no explanation or reasoning.")
 LETTERS = "ABCDEFGHIJKLMNOP"                       # 16 option letters: the width of the decision head of the paper's four
-                                                  # post-trained models (Jeff-1.1); kept so prompts match the fitted probes
+                                                  # Jeff 1.1 System One models; kept so prompts match the fitted probes
 EMPTY_DOCUMENT = "(no evidence)"                  # what the model reads when every unit is deleted
 
 

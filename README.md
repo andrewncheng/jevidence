@@ -15,7 +15,8 @@
   <a href="#quick-start">Quick start</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#reproduce-the-paper">Reproduce the paper</a> ·
-  <a href="#models-and-data">Models and data</a> ·
+  <a href="#system-one-models">System One models</a> ·
+  <a href="#data">Data</a> ·
   <a href="#citation">Citation</a>
 </b></p>
 
@@ -89,7 +90,7 @@ decision: true [0.999 0.001]
 | `result.top(k)` | the indices of the `k` highest-scoring units |
 
 A question can have 2 to 16 options, shown to the model as letters A to P; more than 16 raises an error. This is a
-default, not a limit of the method. It is inherited from the paper's four post-trained models (Jeff-1.1-Large,
+default, not a limit of the method. It is inherited from the Jeff 1.1 System One models (Jeff-1.1-Large,
 Jeff-1.1-Medium, Jeff-1.1-Qwen-27B and Jeff-1.1-Qwen-4B), each of which has a decision head with 16 outputs, and the
 prompt format keeps it. The four open models here have no decision head: their
 decision is read from the probabilities of the letter tokens, so the cap could be raised for them.
@@ -176,7 +177,7 @@ python scripts/evaluate.py --model qwen3.5-4b           # 2. score all 3,279 que
 python scripts/reproduce_table.py --model qwen3.5-4b    # 3. compare your numbers with the paper's
 ```
 
-Step 1 needs the evaluation-data link under [Models and data](#models-and-data); until that link is set, it exits
+Step 1 needs the evaluation-data link under [Data](#data); until that link is set, it exits
 with an error.
 
 Step 3 prints a table with one row per number: one method on one dataset under one metric. Each row shows your
@@ -229,30 +230,44 @@ Every Jevidence row passed.
 
 </details>
 
-## Models and data
+## System One models
 
-<!-- TODO(link): replace each red LINK MISSING badge below with the Hugging Face link. Search this file for "TODO(link)". -->
+A System One model is a language model tuned to answer decision questions in a single forward pass. The paper
+evaluates Jevidence on these:
 
-| On Hugging Face | Contents | Link |
+| Family | Models in the paper | Hugging Face |
 |---|---|---|
-| **Evaluation data** | the seven evaluation datasets: 3,279 questions with human-marked evidence | <img alt="LINK MISSING" src="https://img.shields.io/badge/LINK%20MISSING-add%20before%20release-red"> <!-- TODO(link): evaluation data --> |
-| **Training data** | 44,747 training and 2,320 development questions with each model's leave-one-out scores, used to fit the probes | <img alt="LINK MISSING" src="https://img.shields.io/badge/LINK%20MISSING-add%20before%20release-red"> <!-- TODO(link): training data --> |
-| **Post-trained models** | the paper's four models that are post-trained to answer decision questions: Jeff-1.1-Large, Jeff-1.1-Medium, Jeff-1.1-Qwen-27B and Jeff-1.1-Qwen-4B | [Jeff 1.1 on Hugging Face](https://huggingface.co/collections/jgeuter/jeff-11) |
+| **Jeff 1.1** | Jeff-1.1-Large, Jeff-1.1-Medium, Jeff-1.1-Qwen-27B, Jeff-1.1-Qwen-4B | [jgeuter/jeff-11](https://huggingface.co/collections/jgeuter/jeff-11) |
+| **Perplexity Decider v1.3** | Decider v1.3 (27B), Decider Flash v1.3 (4B). They also provide Locate, the evidence extractor the paper compares with. | [perplexity-ai/decider-v13](https://huggingface.co/collections/perplexity-ai/decider-v13) |
+| **d3** | d3 | [vllm-sr/d3](https://huggingface.co/vllm-sr/d3) |
+| **basal-omni** | basal-omni-1.0-ultra | [Remek/basal-omni-1.0-ultra](https://huggingface.co/Remek/basal-omni-1.0-ultra) |
+| **StartLux** | StartLux-Decision-v1.1-27B-Instant | [startlux-models/StartLux-Decision-v1.1-27B-Instant](https://huggingface.co/startlux-models/StartLux-Decision-v1.1-27B-Instant) |
 
-The format of the evaluation files is described in [`data/README.md`](data/README.md).
+The probes in this repository are for the four open base models listed under [Quick start](#quick-start). Probes for
+the System One models are not included.
 
-This repository does not include probes for the post-trained models, the paper's other attribution baselines, or
-its figures and latency study. [`scripts/fit_probe.py`](scripts/fit_probe.py) fits a probe on your own questions.
+**Limits inherited from Jeff 1.1.** The released code keeps the Jeff 1.1 input format so that prompts match what the
+probes were fitted with. Three things follow:
 
-**Limits inherited from the post-trained models.** The paper's post-trained models are Jeff-1.1-Large,
-Jeff-1.1-Medium, Jeff-1.1-Qwen-27B and Jeff-1.1-Qwen-4B. The released code keeps their input format so that prompts match
-what the probes were fitted with. Three things follow:
-
-- at most 16 answer options per question (their decision head has 16 outputs);
+- at most 16 answer options per question (the Jeff 1.1 decision head has 16 outputs);
 - the fixed system instruction and JSON layout shown under [Quick start](#quick-start);
 - every question must be a choice among listed options; open-ended questions are not supported.
 
 The probes were evaluated on questions with 2 to 4 options, so their accuracy with many options is untested.
+
+## Data
+
+<!-- TODO(link): replace each red LINK MISSING badge below with the Hugging Face link. Search this file for "TODO(link)". -->
+
+| Dataset | Contents | Hugging Face |
+|---|---|---|
+| **Evaluation data** | the seven evaluation datasets: 3,279 questions with human-marked evidence | <img alt="LINK MISSING" src="https://img.shields.io/badge/LINK%20MISSING-add%20before%20release-red"> <!-- TODO(link): evaluation data --> |
+| **Training data** | 44,747 training and 2,320 development questions with each model's leave-one-out scores, used to fit the probes | <img alt="LINK MISSING" src="https://img.shields.io/badge/LINK%20MISSING-add%20before%20release-red"> <!-- TODO(link): training data --> |
+
+The format of the evaluation files is described in [`data/README.md`](data/README.md).
+
+This repository does not include the paper's other attribution baselines, its figures or its latency study.
+[`scripts/fit_probe.py`](scripts/fit_probe.py) fits a probe on your own questions.
 
 ## Repository
 
