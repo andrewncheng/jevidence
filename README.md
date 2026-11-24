@@ -37,8 +37,9 @@ depends on the model: 16 to 80 GB (see [Models](#quick-start)).
 ```bash
 git clone https://github.com/andrewncheng/jevidence.git && cd jevidence
 python3.12 -m venv .venv && source .venv/bin/activate
-pip install --extra-index-url https://download.pytorch.org/whl/cu130 -e ".[test]"
-python -m pytest     # checks the install: under a minute, no GPU, no downloads
+pip install torch==2.13.0 --index-url https://download.pytorch.org/whl/cu130   # PyTorch for CUDA 13
+pip install -e ".[test]"                                                       # Jevidence and its tests
+python -m pytest                                                               # checks the install: under a minute, no GPU
 ```
 
 The last command should end with `38 passed, 7 skipped`. The 7 skipped tests need the evaluation data
