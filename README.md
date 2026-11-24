@@ -44,7 +44,7 @@ pip install -e ".[test]"                                                       #
 python -m pytest                                                               # checks the install: under a minute, no GPU
 ```
 
-The last command should end with `38 passed, 7 skipped`. The 7 skipped tests need the evaluation data
+The last command should end with `58 passed, 7 skipped`. The 7 skipped tests need the evaluation data
 ([Reproduce the paper](#reproduce-the-paper), step 1).
 
 ## Quick start
@@ -144,7 +144,7 @@ Fitting the probe uses no human-annotated evidence in our experimental set-up.
 <br>
 
 $A_t[j, h]$ is the attention from prompt position $t$ to the tokens of unit $j$, in head $h$. $T$ is the last prompt
-position, $H$ the number of heads read, and $K$ the number of positions before $T$ that are read (3 to 15, depending
+position, $H$ the number of heads read, and $K$ the number of positions before $T$ that are read (1 to 15, depending
 on the model). Unit $j$ has features $b_j$ and score $s_j$; the weights $\theta$ are the probe.
 
 $$b_j = \left[\ A_T[j, :] \ \middle|\ \frac{1}{K} \sum_{k=1}^{K} A_{T-k}[j, :] \ \right] \in \mathbb{R}^{2H}
