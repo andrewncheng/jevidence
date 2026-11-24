@@ -24,9 +24,10 @@
   <img src="assets/teaser.svg" width="92%" alt="A question, the model's decision, and the context with its two top-ranked sentences highlighted">
 </p>
 
-A language model is given a context, a question and answer options, and picks one option. Jevidence ranks the
-sentences of the context by how much that decision rests on them. It reads the attention the model computed while
-deciding, so the decision and the ranking come from one forward pass.
+
+
+A System One model requires three inputs: context (e.g., textual documents), a multiple-choice question, and a set of options. In turn, it performs one forward pass on the inputs to produce a probability distribution over the set of options. Jevidence retrieves the relevant context to answer the question. It does this by probing the attention scores computed during the forward pass.
+
 
 Code for the paper *Jevidence: Evidence for System One Model Decisions*.
 
