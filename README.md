@@ -92,7 +92,7 @@ One call, `jev(question, options, context)`, does three things in order. They ar
 commands you run.
 
 1. It cuts the context into units (sentences, lines or table rows) with the paper's rule-based segmentation,
-   [`segment.py`](src/jevidence/segment.py). A context with more than 64 units has its shortest neighbours merged.
+   [`segment.py`](src/jevidence/segment.py). By default, a context with more than 64 units has its shortest neighbours merged.
 2. It runs the model once. While the model works out its answer, it pays attention to some parts of the context
    more than others. Jevidence records how much attention each unit receives at the end of the prompt.
 3. It gives each unit a score, which is a weighted sum of the attention that unit received. The weights are the
