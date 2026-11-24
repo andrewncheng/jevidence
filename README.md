@@ -93,6 +93,52 @@ A higher score means the sentence is more likely to be evidence. Scores can be c
 across questions. To use your own sentences instead of the built-in splitting, pass `units=[...]` in place of the
 context.
 
+<details>
+<summary><b>What do I pass in, and what does the model actually read?</b></summary>
+<br>
+
+You pass three things. Jevidence builds the full prompt from them, with the same fixed instruction and layout that
+the probes were fitted with, so you never write the prompt yourself.
+
+| Argument | What it is | Example |
+|---|---|---|
+| `question` | the question to decide, as plain text | `"Does the document support the claim?"` |
+| `options` | 2 to 16 answer options, each a `(key, text)` pair: a short name and what it means | `[("true", "The document supports the claim."), ("false", "...")]` |
+| `context` | the text to decide from, as one string | `"The trial enrolled 120 adults ..."` |
+
+`result.decision` is the `key` of the option the model picked. Options are shown to the model in the order you give
+them, labelled A, B, C and so on.
+
+For the example above, this is what the model reads. The first message is always the same; the second holds your
+three inputs.
+
+```text
+system:
+Apply the supplied criterion to the supplied evidence. Choose exactly one listed option. Respond with only its uppercase letter, with no explanation or reasoning.
+
+user:
+{
+  "evidence": "The trial enrolled 120 adults with hypertension. After eight weeks, systolic blood pressure fell by 12 mmHg in the drug group.\nThe placebo group showed no change. Side effects were mild.",
+  "criterion": "Claim: the drug lowered blood pressure. Does the document support the claim?",
+  "options": [
+    {
+      "letter": "A",
+      "description": "true: The document supports the claim."
+    },
+    {
+      "letter": "B",
+      "description": "false: The document does not support the claim."
+    }
+  ]
+}
+```
+
+The user message is sent as one line of JSON; it is indented here for reading. The field names `evidence` and
+`criterion` are fixed parts of the format: `evidence` carries your context and `criterion` your question. The code is
+in [`prompt.py`](src/jevidence/prompt.py).
+
+</details>
+
 Four models are supported:
 
 | Name | Model | GPU memory |
