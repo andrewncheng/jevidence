@@ -3,6 +3,7 @@
 The decision head is checked against a hand-computed case, the bidirectional attention against the
 eager attention weights of the same model without masks, and the base-LLM path against what it was.
 """
+import dataclasses
 import json
 import math
 
@@ -162,3 +163,12 @@ def test_the_base_llm_path_is_unchanged(tmp_path):
     with torch.no_grad():
         want = model.model(input_ids=torch.tensor([enc.ids]), use_cache=False).last_hidden_state
     torch.testing.assert_close(plain._final_hidden(enc.ids), want[0, -1], rtol=0, atol=0)
+
+
+def test_a_jeff_probe_is_refused_on_a_model_without_its_decision_head():
+    model, tokenizer = tiny.model(), tiny.tokenizer()
+    plain = DecisionModel(model, tokenizer)
+    probe = Probe("tiny", "none", "0" * 40, tuple(plain.layers), plain.heads, 3,
+                  np.zeros(2 * plain.heads, dtype=np.float32))
+    with pytest.raises(RuntimeError, match="decision head"):
+        Jevidence(dataclasses.replace(probe, decision_head=True), plain)

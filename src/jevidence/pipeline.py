@@ -51,15 +51,19 @@ class Jevidence:
         if tuple(decision_model.layers) != probe.layers or decision_model.heads != probe.heads:
             raise ValueError(f"the probe reads layers {probe.layers} ({probe.heads} heads); the "
                              f"model has {decision_model.layers} ({decision_model.heads} heads)")
+        if probe.decision_head and not decision_model.has_decision_head:
+            raise RuntimeError(f"{probe.hf_id} decides with its own decision head, but its head "
+                               "files were not found (they are downloaded with the model; check "
+                               "the network or the local copy)")
         self.probe, self.decision_model = probe, decision_model
 
     @classmethod
     def load(cls, probe: str, device: str = "cuda", model_path: str | None = None) -> "Jevidence":
         """Load a probe (by model name or file) and its decision model at the pinned revision.
 
-        `model_path` is a local copy of that revision. Probes marked not runnable (the System One
-        models) are refused: their models need a loader, attention mask or decision readout that
-        this release does not have.
+        `model_path` is a local copy of that revision. Probes marked not runnable are refused:
+        their models need a loader, attention mask or decision readout that this release does not
+        have.
         """
         loaded = Probe.load(probe)
         if not loaded.runnable:

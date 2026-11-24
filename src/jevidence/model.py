@@ -109,6 +109,7 @@ class DecisionModel:
     def __init__(self, model, tokenizer, jeff_folder=None):
         self.model, self.tokenizer = model, tokenizer
         self.layers, self.heads = global_heads(model.config)
+        self.has_decision_head = jeff_folder is not None
         if jeff_folder is None:
             self.readout, self.masks = OptionReadout(model, tokenizer), None
         else:

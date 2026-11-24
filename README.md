@@ -44,8 +44,11 @@ pip install -e ".[test]"                                                       #
 python -m pytest                                                               # checks the install: under a minute, no GPU
 ```
 
-The last command should end with `64 passed, 7 skipped`. The 7 skipped tests need the evaluation data
+The last command should end with `61 passed, 7 skipped`. The 7 skipped tests need the evaluation data
 ([Reproduce the paper](#reproduce-the-paper), step 1).
+
+The first GPU run compiles a small helper for PyTorch. This needs a C compiler and the Python development headers
+(`python3-dev` on Debian and Ubuntu, `python3-devel` on Red Hat).
 
 ## Quick start
 
@@ -93,7 +96,7 @@ decision: true [0.999 0.001]
 Scores are comparable within one question only. To supply your own units, pass them as a list of strings in
 context order: `jev(question, options, units=[...])`.
 
-This example uses `qwen3.5-4b`. The other models are listed under [Models](#models).
+This example uses `qwen3.5-4b`, the smallest model. The others are listed under [Models](#models).
 
 <details>
 <summary><b>The prompt the model reads</b></summary>
@@ -153,9 +156,9 @@ In the code ([`probe.py`](src/jevidence/probe.py)): `result.attention` is $A$, `
 </details>
 
 ## Reproduce the paper
-In order to reproduce our paper's results we provide the three steps below. Currently, our code works with any of the four base LLMs 
-under [Models](#models) works.
-The following examples use `qwen3.5-4b`. 
+
+To reproduce our paper's results, follow the three steps below. They work with any of the eight ready-to-use
+[models](#models). The examples use `qwen3.5-4b`.
 
 **Step 1. Download the evaluation data.**
 
@@ -239,43 +242,52 @@ percentage point from the paper's value.
 
 ## Models
 
-Jevidence needs one probe per model. This repository has probes for twelve models, in two groups.
+Jevidence needs one probe per model. Eight models are ready to use; four more have probe weights only.
 
-### Base LLMs: ready to use
+### Ready to use
 
-Open models, prompted to answer the question. Load one by name and run it, as in the [Quick start](#quick-start):
+Load a model by name and run it, as in the [Quick start](#quick-start):
 
 ```python
-jev = Jevidence.load("gemma4-12b")
+jev = Jevidence.load("jeff-1.1-large")
 ```
 
-| Model | Name | Minimum GPU memory | Hugging Face |
-|---|---|---:|---|
-| Qwen3.5-4B | `qwen3.5-4b` | 16 GB | [Qwen/Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B) |
-| Gemma-4-12B | `gemma4-12b` | 32 GB | [google/gemma-4-12B-it](https://huggingface.co/google/gemma-4-12B-it) |
-| Qwen3.6-27B | `qwen3.6-27b` | 80 GB | [Qwen/Qwen3.6-27B](https://huggingface.co/Qwen/Qwen3.6-27B) |
-| Gemma-4-31B | `gemma4-31b` | 80 GB | [google/gemma-4-31B-it](https://huggingface.co/google/gemma-4-31B-it) |
+| Model | Name | Kind | Minimum GPU memory | Hugging Face |
+|---|---|---|---:|---|
+| Jeff-1.1-Large | `jeff-1.1-large` | System One model | 80 GB | [Jeff 1.1](https://huggingface.co/collections/jgeuter/jeff-11) |
+| Jeff-1.1-Medium | `jeff-1.1-medium` | System One model | 32 GB | [Jeff 1.1](https://huggingface.co/collections/jgeuter/jeff-11) |
+| Jeff-1.1-Qwen-27B | `jeff-1.1-qwen-27b` | System One model | 80 GB | [Jeff 1.1](https://huggingface.co/collections/jgeuter/jeff-11) |
+| Jeff-1.1-Qwen-4B | `jeff-1.1-qwen-4b` | System One model | 16 GB | [Jeff 1.1](https://huggingface.co/collections/jgeuter/jeff-11) |
+| Gemma-4-31B | `gemma4-31b` | base LLM | 80 GB | [google/gemma-4-31B-it](https://huggingface.co/google/gemma-4-31B-it) |
+| Gemma-4-12B | `gemma4-12b` | base LLM | 32 GB | [google/gemma-4-12B-it](https://huggingface.co/google/gemma-4-12B-it) |
+| Qwen3.6-27B | `qwen3.6-27b` | base LLM | 80 GB | [Qwen/Qwen3.6-27B](https://huggingface.co/Qwen/Qwen3.6-27B) |
+| Qwen3.5-4B | `qwen3.5-4b` | base LLM | 16 GB | [Qwen/Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B) |
 
-Tested on an NVIDIA H200 (all four) and an A100 (Qwen3.5-4B and Gemma-4-12B).
+A System One model is a language model tuned to answer decision questions in a single forward pass. A base LLM is
+an ordinary open model, prompted to answer the same questions. Each Jeff 1.1 model is tuned from the base LLM of the
+same size: Large from Gemma-4-31B, Medium from Gemma-4-12B, Qwen-27B from Qwen3.6-27B, Qwen-4B from Qwen3.5-4B.
 
-### System One models: probe weights only
+The Jeff 1.1 weights are licensed CC BY-NC 4.0 (non-commercial). This release reads their decision head directly
+([`jeff.py`](src/jevidence/jeff.py), which re-implements part of the
+[Jeff serving code](https://github.com/j-geuter/Jeff), Apache 2.0).
 
-Language models tuned to answer decision questions in a single forward pass. Their probes are included, but this
-release cannot run these models yet: each one needs its own loading code. `Jevidence.load("jeff-1.1-large")`
-therefore stops with an error. You can still read the weights:
+All eight were checked on an NVIDIA H200 against the paper's numbers. Qwen3.5-4B and Gemma-4-12B were also run on an
+A100.
+
+### Probe weights only
+
+Four other System One models from the paper have their probes here, but this release cannot run them: each needs
+its vendor's own loading code and prompt format. `Jevidence.load` stops with an error for these. The weights are
+usable only if you run the model with its own code and capture the attention yourself.
 
 ```python
 from jevidence.probe import Probe
 
-probe = Probe.load("jeff-1.1-large")    # probe.theta holds the weights, probe.window is K
+probe = Probe.load("d3")    # probe.theta holds the weights, probe.window is K
 ```
 
 | Model | Probe name | Hugging Face |
 |---|---|---|
-| Jeff-1.1-Large | `jeff-1.1-large` | [Jeff 1.1](https://huggingface.co/collections/jgeuter/jeff-11) |
-| Jeff-1.1-Medium | `jeff-1.1-medium` | [Jeff 1.1](https://huggingface.co/collections/jgeuter/jeff-11) |
-| Jeff-1.1-Qwen-27B | `jeff-1.1-qwen-27b` | [Jeff 1.1](https://huggingface.co/collections/jgeuter/jeff-11) |
-| Jeff-1.1-Qwen-4B | `jeff-1.1-qwen-4b` | [Jeff 1.1](https://huggingface.co/collections/jgeuter/jeff-11) |
 | Decider Flash v1.3 (4B) | `decider-flash-v1.3-4b` | [Decider v1.3](https://huggingface.co/collections/perplexity-ai/decider-v13) |
 | Decider v1.3 (27B) | not yet included <!-- TODO(probe): choose the window, K = 6 or K = 8 --> | [Decider v1.3](https://huggingface.co/collections/perplexity-ai/decider-v13) |
 | d3 | `d3` | [vllm-sr/d3](https://huggingface.co/vllm-sr/d3) |

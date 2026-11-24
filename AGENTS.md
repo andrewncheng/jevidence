@@ -132,8 +132,10 @@ base LLMs' (identical token ids on all 3,279 questions).
   type, and `attention.py` then recomputes their softmax rows over all keys (no causal mask).
 - Do not change: the head arithmetic and its order, the bfloat16 rounding of h, the masks, or the `is_causal`
   handling in `attention.py`. The base LLMs never enter `jeff.py`: their probes, readout and capture are unchanged.
-- The four Jeff probes keep `"runnable": false` until their GPU parity run passes; to run one before that, build
-  it directly: `Jevidence(Probe.load(name), DecisionModel.load(probe.hf_id, probe.revision))`.
+- The four Jeff probe files have `"decision_head": true`. `Jevidence` refuses such a probe on a model loaded without
+  its head (for example offline, when the head files were never downloaded). GPU parity on an H200 against the
+  benchmark's stored results, all 3,279 questions per model: no decision changed, option probabilities identical,
+  the same top-ranked unit everywhere, Jevidence scores within 6e-5.
 
 ## Adding a model
 

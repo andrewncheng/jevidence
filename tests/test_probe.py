@@ -12,17 +12,21 @@ from jevidence.probe import (PROBES, Probe, features, linear_scores, training_fr
 # H, K of the four base LLMs.
 PAPER = {"gemma4-31b": (320, 3), "gemma4-12b": (128, 15), "qwen3.6-27b": (384, 9),
          "qwen3.5-4b": (128, 11)}
-# H, K, model: probe weights only; this release cannot run these models yet.
-SYSTEM_ONE = {
+# H, K, model of the Jeff 1.1 models: runnable, with their own decision head.
+JEFF = {
     "jeff-1.1-large": (320, 11, "jgeuter/Jeff-1.1-Large"),
     "jeff-1.1-medium": (128, 13, "jgeuter/Jeff-1.1-Medium"),
     "jeff-1.1-qwen-27b": (384, 8, "jgeuter/Jeff-1.1-Qwen-27B"),
     "jeff-1.1-qwen-4b": (128, 8, "jgeuter/Jeff-1.1-Qwen-4B"),
+}
+# H, K, model: probe weights only; this release cannot run these models.
+WEIGHTS_ONLY = {
     "decider-flash-v1.3-4b": (128, 6, "perplexity-ai/pplx-decider-flash-v1.3"),
     "d3": (384, 15, "vllm-sr/d3"),
     "basal-omni-1.0-ultra": (320, 1, "Remek/basal-omni-1.0-ultra"),
     "startlux-decision-v1.1-27b": (384, 5, "startlux-models/StartLux-Decision-v1.1-27B-Instant"),
 }
+SYSTEM_ONE = {**JEFF, **WEIGHTS_ONLY}
 RELEASED = sorted(PAPER) + sorted(SYSTEM_ONE)
 
 
@@ -98,7 +102,8 @@ def test_released_probes_match_the_paper_specification(name):
     assert (probe.heads, probe.window, probe.theta.shape) == (heads, window, (2 * heads,))
     assert (spec["heads"], spec["window"], spec["name"]) == (heads, window, name)
     assert len(probe.revision) == 40 and weights_sha256(probe.theta) == spec["theta_sha256"]
-    assert probe.runnable == (name in PAPER)
+    assert probe.runnable == (name not in WEIGHTS_ONLY)
+    assert probe.decision_head == (name in JEFF)
     if name in SYSTEM_ONE:
         assert probe.hf_id == SYSTEM_ONE[name][2]
 
@@ -110,19 +115,19 @@ def test_saving_a_released_probe_reproduces_its_file_byte_for_byte(tmp_path):
         assert saved == (PROBES / f"{name}.json").read_bytes(), name
 
 
-@pytest.mark.parametrize("name", sorted(SYSTEM_ONE))
-def test_jevidence_load_refuses_the_system_one_models_without_loading_them(name, monkeypatch):
+@pytest.mark.parametrize("name", sorted(WEIGHTS_ONLY))
+def test_jevidence_load_refuses_the_weights_only_models_without_loading_them(name, monkeypatch):
     monkeypatch.setattr(pipeline.DecisionModel, "load", no_model_download)
     with pytest.raises(NotImplementedError) as refused:
         Jevidence.load(name)
     message = str(refused.value)
-    assert message == (f"the probe weights for {SYSTEM_ONE[name][2]} are included, but this "
+    assert message == (f"the probe weights for {WEIGHTS_ONLY[name][2]} are included, but this "
                        "release cannot load that model yet; see the Models section of the README")
     # The weights stay available.
-    assert Probe.load(name).theta.shape == (2 * SYSTEM_ONE[name][0],)
+    assert Probe.load(name).theta.shape == (2 * WEIGHTS_ONLY[name][0],)
 
 
-def test_jevidence_load_passes_the_base_llm_probes_to_the_model_loader(monkeypatch):
+def test_jevidence_load_passes_the_runnable_probes_to_the_model_loader(monkeypatch):
     class Loading(Exception):
         pass
 
@@ -130,6 +135,6 @@ def test_jevidence_load_passes_the_base_llm_probes_to_the_model_loader(monkeypat
         raise Loading(hf_id)
 
     monkeypatch.setattr(pipeline.DecisionModel, "load", loading)
-    for name in sorted(PAPER):
+    for name in sorted(PAPER) + sorted(JEFF):
         with pytest.raises(Loading):
             Jevidence.load(name)

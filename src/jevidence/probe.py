@@ -32,6 +32,9 @@ class Probe:
     # False if this release cannot load the probe's model (the System One models). Jevidence.load
     # then refuses the probe; the file has "runnable": false.
     runnable: bool = True
+    # True if the model decides with its own decision head (the Jeff 1.1 models, jeff.py); the
+    # file then has "decision_head": true. Jevidence refuses to run such a model without its head.
+    decision_head: bool = False
 
     @classmethod
     def load(cls, name_or_path: str | Path) -> "Probe":
@@ -52,7 +55,8 @@ class Probe:
             raise ValueError(f"{path}: \"runnable\" must be true or false, found {runnable!r}")
         probe = cls(name=spec["name"], hf_id=spec["hf_id"], revision=spec["revision"],
                     layers=tuple(spec["layers"]), heads=spec["heads"], window=spec["window"],
-                    theta=theta, runnable=runnable)
+                    theta=theta, runnable=runnable,
+                    decision_head=bool(spec.get("decision_head", False)))
         if theta.shape != (2 * probe.heads,):
             raise ValueError(f"{path}: expected {2 * probe.heads} weights, found {theta.shape}")
         return probe
@@ -61,9 +65,12 @@ class Probe:
         """Write the probe file: one key per line, in the order of the released files."""
         spec = {"name": self.name, "hf_id": self.hf_id, "revision": self.revision,
                 "layers": list(self.layers), "heads": self.heads, "window": self.window}
-        # Written only when false, so that the files of runnable probes keep their format.
+        # Each flag is written only when it differs from its default, so that other files keep
+        # their format.
         if not self.runnable:
             spec["runnable"] = False
+        if self.decision_head:
+            spec["decision_head"] = True
         spec["theta"] = [float(v) for v in self.theta]
         spec["theta_sha256"] = weights_sha256(self.theta)
         lines = [f" {json.dumps(key)}: {json.dumps(value)}" for key, value in spec.items()]
