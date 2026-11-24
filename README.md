@@ -88,9 +88,12 @@ decision: true [0.999 0.001]
 | `result.scores` | one evidence score per unit; higher means more likely evidence |
 | `result.top(k)` | the indices of the `k` highest-scoring units |
 
-A question can have 2 to 16 options; they are shown to the model as letters A to P, and more than 16 raises an
-error. (The limit comes from the paper's decision-tuned models, whose decision head has 16 outputs by default; the
-prompt format keeps it.) Scores are comparable within one question only. To supply your own units, pass them as a list of strings in
+A question can have 2 to 16 options, shown to the model as letters A to P; more than 16 raises an error. This is a
+default, not a limit of the method. It is inherited from the paper's post-trained models, whose decision head has
+16 outputs by default, and the prompt format keeps it. The four open models here have no decision head: their
+decision is read from the probabilities of the letter tokens, so the cap could be raised for them.
+
+Scores are comparable within one question only. To supply your own units, pass them as a list of strings in
 context order: `jev(question, options, units=[...])`.
 
 **Models**
@@ -233,12 +236,21 @@ Every Jevidence row passed.
 |---|---|---|
 | **Evaluation data** | the seven evaluation datasets: 3,279 questions with human-marked evidence | <img alt="LINK MISSING" src="https://img.shields.io/badge/LINK%20MISSING-add%20before%20release-red"> <!-- TODO(link): evaluation data --> |
 | **Training data** | 44,747 training and 2,320 development questions with each model's leave-one-out scores, used to fit the probes | <img alt="LINK MISSING" src="https://img.shields.io/badge/LINK%20MISSING-add%20before%20release-red"> <!-- TODO(link): training data --> |
-| **Decision-tuned models** | the paper's models that are tuned to answer decision questions | <img alt="LINK MISSING" src="https://img.shields.io/badge/LINK%20MISSING-add%20before%20release-red"> <!-- TODO(link): decision-tuned models --> |
+| **Post-trained models** | the paper's models that are post-trained to answer decision questions | <img alt="LINK MISSING" src="https://img.shields.io/badge/LINK%20MISSING-add%20before%20release-red"> <!-- TODO(link): post-trained models --> |
 
 The format of the evaluation files is described in [`data/README.md`](data/README.md).
 
-This repository does not include probes for the decision-tuned models, the paper's other attribution baselines, or
+This repository does not include probes for the post-trained models, the paper's other attribution baselines, or
 its figures and latency study. [`scripts/fit_probe.py`](scripts/fit_probe.py) fits a probe on your own questions.
+
+**Limits inherited from the post-trained models.** The released code keeps their input format so that prompts match
+what the probes were fitted with. Three things follow:
+
+- at most 16 answer options per question;
+- the fixed system instruction and JSON layout shown under [Quick start](#quick-start);
+- every question must be a choice among listed options; open-ended questions are not supported.
+
+The probes were evaluated on questions with 2 to 4 options, so their accuracy with many options is untested.
 
 ## Repository
 
