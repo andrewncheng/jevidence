@@ -89,11 +89,7 @@ decision: true [0.999 0.001]
 | `result.scores` | one evidence score per unit; higher means more likely evidence |
 | `result.top(k)` | the indices of the `k` highest-scoring units |
 
-A question can have 2 to 16 options, shown to the model as letters A to P; more than 16 raises an error. This is a
-default, not a limit of the method. It is inherited from the Jeff 1.1 System One models (Jeff-1.1-Large,
-Jeff-1.1-Medium, Jeff-1.1-Qwen-27B and Jeff-1.1-Qwen-4B), each of which has a decision head with 16 outputs, and the
-prompt format keeps it. The base LLMs have no decision head: their
-decision is read from the probabilities of the letter tokens, so the cap could be raised for them.
+A question can have 2 to 16 options. The cap of 16 comes from the Jeff 1.1 models ([Models](#models)).
 
 Scores are comparable within one question only. To supply your own units, pass them as a list of strings in
 context order: `jev(question, options, units=[...])`.
