@@ -99,9 +99,9 @@ This example uses `qwen3.5-4b`. Every model that has a probe is listed under [Mo
 <summary><b>The prompt the model reads</b></summary>
 <br>
 
-Jevidence automatically builds the prompt from your three inputs. It is a chat with two messages. (1) The system
-message is fixed. (2) The user message is one JSON object: the context under `"evidence"`, the question under
-`"criterion"`, and the options lettered A, B, ... in the order given. For the example above:
+Jevidence automatically builds the prompt from your three inputs. It is JSON file that contains the system's
+message which is fixed and the user message's which is one JSON object (the context under `"evidence"`, the question under
+`"criterion"`, and the options lettered A, B, ... in the order given). We give an example based off the figure above:
 
 ```text
 system:
