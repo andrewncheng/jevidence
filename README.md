@@ -133,9 +133,13 @@ user:
 }
 ```
 
-The user message is sent as one line of JSON; it is indented here for reading. The field names `evidence` and
-`criterion` are fixed parts of the format: `evidence` carries your context and `criterion` your question. The code is
-in [`prompt.py`](src/jevidence/prompt.py).
+Yes, the model receives your inputs as JSON text. The prompt is a chat with two messages: the fixed instruction
+(system) and one user message whose entire content is the JSON object shown above. In the real prompt that object is
+written compactly on a single line; it is spread over several lines here only so it is easy to read.
+
+The names inside the JSON are fixed: your context goes under `"evidence"`, your question under `"criterion"`, and
+each option becomes a lettered entry under `"options"`. The models were tuned and the probes fitted with exactly this
+layout, which is why Jevidence builds it for you. The code is [`prompt.py`](src/jevidence/prompt.py).
 
 </details>
 
