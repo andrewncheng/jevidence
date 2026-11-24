@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 330" width="920" height="330" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <rect width="920" height="330" rx="14" fill="#ffffff" stroke="#d8dee4"/>
+
+  <!-- input -->
+  <text x="32" y="44" font-size="12" font-weight="600" fill="#57606a" letter-spacing="1">QUESTION</text>
+  <text x="32" y="70" font-size="15" fill="#1f2328">Does the document support the claim</text>
+  <text x="32" y="91" font-size="15" fill="#1f2328">that the drug lowered blood pressure?</text>
+
+  <text x="32" y="140" font-size="12" font-weight="600" fill="#57606a" letter-spacing="1">MODEL'S DECISION</text>
+  <rect x="32" y="154" width="104" height="38" rx="8" fill="#1f6feb"/>
+  <text x="84" y="179" font-size="16" font-weight="600" fill="#ffffff" text-anchor="middle">true</text>
+  <text x="148" y="179" font-size="14" fill="#57606a">probability 0.999</text>
+
+  <text x="32" y="246" font-size="13" fill="#57606a">The decision and the evidence scores</text>
+  <text x="32" y="265" font-size="13" fill="#57606a">come from the same forward pass.</text>
+
+  <line x1="330" y1="28" x2="330" y2="302" stroke="#d8dee4"/>
+
+  <!-- document -->
+  <text x="358" y="44" font-size="12" font-weight="600" fill="#57606a" letter-spacing="1">DOCUMENT, RANKED BY JEVIDENCE</text>
+
+  <rect x="358" y="60" width="530" height="48" rx="8" fill="#f6f8fa"/>
+  <text x="376" y="89" font-size="14.5" fill="#6e7781">The trial enrolled 120 adults with hypertension.</text>
+
+  <rect x="358" y="118" width="530" height="62" rx="8" fill="#fff1c2" stroke="#d4a72c"/>
+  <rect x="358" y="118" width="6" height="62" rx="3" fill="#bf8700"/>
+  <text x="376" y="144" font-size="14.5" font-weight="600" fill="#1f2328">After eight weeks, systolic blood pressure fell</text>
+  <text x="376" y="165" font-size="14.5" font-weight="600" fill="#1f2328">by 12 mmHg in the drug group.</text>
+  <text x="872" y="144" font-size="12" font-weight="600" fill="#7d4e00" text-anchor="end">#1</text>
+  <text x="872" y="165" font-size="13" fill="#7d4e00" text-anchor="end">score 3.97</text>
+
+  <rect x="358" y="190" width="530" height="48" rx="8" fill="#fff8e1" stroke="#eac54f"/>
+  <rect x="358" y="190" width="6" height="48" rx="3" fill="#d4a72c"/>
+  <text x="376" y="219" font-size="14.5" fill="#1f2328">The placebo group showed no change.</text>
+  <text x="872" y="212" font-size="12" font-weight="600" fill="#7d4e00" text-anchor="end">#2</text>
+  <text x="872" y="230" font-size="13" fill="#7d4e00" text-anchor="end">score 1.48</text>
+
+  <rect x="358" y="248" width="530" height="48" rx="8" fill="#f6f8fa"/>
+  <text x="376" y="277" font-size="14.5" fill="#6e7781">Side effects were mild.</text>
+</svg>

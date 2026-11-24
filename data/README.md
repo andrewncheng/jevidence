@@ -1,22 +1,30 @@
 # Evaluation data
 
-The seven evaluation sets of the paper (Section 3, Appendix A.4): 3,279 questions, each with at least one
-human-annotated evidence unit. The files are distributed separately from this repository as one bundle,
-`jevidence-data-v1.tar.gz`, whose address is `DATA_URL` in `src/jevidence/data.py` (a placeholder until the data is
-hosted). From the repository root:
+Seven public datasets, converted into 3,279 multiple-choice questions. In every question, human annotators marked at
+least one sentence of the document as evidence. This is what the paper evaluates on (Section 3, Appendix A.4).
+
+## Get the data
+
+The data comes as one file, `jevidence-data-v1.tar.gz`, separate from this repository. From the repository root:
 
 ```bash
-python -m jevidence.data data --download     # downloads DATA_URL, unpacks it into data/, verifies every file
-                                             # (refused, exit 1, until DATA_URL is set)
-# or, by hand:
-curl -L -o data/jevidence-data-v1.tar.gz <DATA_URL> && tar -xzf data/jevidence-data-v1.tar.gz -C data
-python -m jevidence.data data                # verifies (sha256 of every set; exit code 1 on a mismatch)
+python -m jevidence.data data --download     # download, unpack into data/, check every file
+python -m jevidence.data data                # check the files again at any time
 ```
 
-The bundle unpacks next to this file: the seven `<dataset>.jsonl` files (or their fallback form, below),
-`corrections.jsonl`, `FALLBACK.md`, `SHA256SUMS`, and a `README.md` identical to this one.
+The bundle is not hosted yet: until its address is set (`DATA_URL` in `src/jevidence/data.py`), the first command
+stops with a message. With the address, the manual route is:
 
-| file | questions | original release | part used | question and options | annotated evidence |
+```bash
+curl -L -o data/jevidence-data-v1.tar.gz <DATA_URL> && tar -xzf data/jevidence-data-v1.tar.gz -C data
+```
+
+The bundle unpacks into this folder: one `<dataset>.jsonl` file per dataset (or its fallback form, see the end of
+this page), `corrections.jsonl`, `FALLBACK.md`, `SHA256SUMS`, and a copy of this README.
+
+## The seven datasets
+
+| File | Questions | Original release | Part used | What the model decides | Evidence marked by annotators |
 |---|---:|---|---|---|---|
 | `multirc.jsonl` | 598 | MultiRC, as distributed with the ERASER benchmark | test | is a proposed answer correct? (`true`, `false`) | sentences |
 | `scifact.jsonl` | 354 | SciFact | train and dev claims | does the abstract support, contradict, or not address a claim? | rationale sentences |
@@ -26,11 +34,11 @@ The bundle unpacks next to this file: the seven `<dataset>.jsonl` files (or thei
 | `evidence_inference.jsonl` | 527 | Evidence Inference 2.0 | test | did the intervention increase, decrease, or not change the outcome? | evidence spans |
 | `conditionalqa.jsonl` | 445 | ConditionalQA v1.0 | train | yes/no questions answerable without conditions | page elements |
 
-## Format
+## File format
 
 One JSON object per line:
 
-| field | meaning |
+| Field | Meaning |
 |---|---|
 | `id` | question id |
 | `dataset` | one of the seven names above |
@@ -43,10 +51,12 @@ One JSON object per line:
 | `document_id` | equal for questions that share a document; bootstrap intervals resample it |
 | `source` | where the question comes from in the original release (split and record ids) |
 
-`evidence` always equals the overlap rule applied to `evidence_spans` (checked by `tests/test_data.py`), and the units
-always equal `jevidence.segment.segment` of the document (checked by `tests/test_segment.py`).
+`evidence` always equals the overlap rule applied to `evidence_spans`, and the units always equal the output of
+`jevidence.segment.segment` on the document. Both are checked by the tests.
 
-## How the sets were built
+<details>
+<summary><b>How each dataset was converted</b></summary>
+<br>
 
 Each original record becomes one decision question with a fixed, dataset-specific template; the document is rebuilt
 as plain text in a fixed layout (one sentence, table row, list item or heading per line where the original divides
@@ -73,11 +83,14 @@ questions. `corrections.jsonl` (distributed with the files) lists, item by item,
 or question text differs from our first conversion of the original release, after the label review described in the
 paper; questions with unresolved label conflicts were removed before release.
 
-## Full and fallback form
+</details>
 
-Each set is distributed in one of two forms. Which form each set takes is decided before release:
-**[PLACEHOLDER: the form and the licence and attribution notes of each set are added here before the data is
-published.]**
+<details>
+<summary><b>Datasets whose text cannot be redistributed (the fallback form)</b></summary>
+<br>
+
+Each dataset comes in one of two forms. Which form each dataset takes, and its licence and attribution notes, will be
+listed here before the data is published.
 
 - **Full form**: `<dataset>.jsonl` as described above.
 - **Fallback form** (for a set whose text is not redistributed): `fallback/<dataset>.jsonl` with every field except
@@ -96,3 +109,5 @@ release, the set's source ids (`source`), and the document layout and question t
 reproduce the released text exactly, which `document_sha256` and `question_sha256` check row by row. Questions
 rewritten during the label review carry their (our) question text in the fallback row; `FALLBACK.md` gives the
 layout rules per set.
+
+</details>
