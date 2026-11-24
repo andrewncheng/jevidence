@@ -163,8 +163,10 @@ The following examples use `qwen3.5-4b`.
 python -m jevidence.data data --download
 ```
 
-This puts the seven evaluation datasets (3,279 questions) into `data/` and checks every file. It requires the
-evaluation-data link under [Data](#data) and until that link is set, it exits with an error.
+This downloads the seven evaluation datasets (3,279 questions) into `data/` and checks every file.
+
+> **Not available yet.** The evaluation data is not hosted yet, so this command currently stops with an error. It
+> will work once the link under [Data](#data) is added.
 
 **Step 2. Score every question.**
 
