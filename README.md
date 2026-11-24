@@ -33,7 +33,7 @@ This is the code for the paper *Jevidence: Evidence for System One Model Decisio
 ## Installation
 
 You need Linux, Python 3.12, and one NVIDIA GPU with a driver that supports CUDA 13. How much GPU memory depends on
-the model:
+the model. For e.g.,
 
 | Model | GPU memory needed | Example GPUs |
 |---|---:|---|
@@ -41,7 +41,7 @@ the model:
 | `gemma4-12b` | 32 GB | V100 32 GB, A100 40 GB, or larger |
 | `qwen3.6-27b`, `gemma4-31b` | 80 GB | A100 80 GB, H100, H200 |
 
-We tested on an H200 (all four models) and an A100 (the two smaller models).
+
 
 ```bash
 git clone <this repository> jevidence && cd jevidence
@@ -55,14 +55,14 @@ To check that the install works, run the tests. They take under a minute, need n
 python -m pytest
 ```
 
-You should see a line like `38 passed, 7 skipped`. The skipped tests need the evaluation data. To get it:
+You should see a line like `38 passed, 7 skipped`. The skipped tests need the evaluation data. The evaluation data is required if you want to  [reproduce the paper](#reproduce-the-paper). In order to download
+you can run: 
 
 ```bash
 python -m jevidence.data data --download     # the seven evaluation datasets, unpacked into data/ and checked
 ```
 
-The data is only needed for those tests and to [reproduce the paper](#reproduce-the-paper); the quick start below
-runs without it.
+The quick start below runs without the evaluation data.
 
 ## Quick start
 
