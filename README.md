@@ -171,17 +171,46 @@ In the code ([`probe.py`](src/jevidence/probe.py)): `result.attention` is $A$, `
 
 ## Reproduce the paper
 
+Three steps, run in order from the repository root. The examples use `qwen3.5-4b`; any of the four model names works.
+
+**Step 1. Download the evaluation data.**
+
 ```bash
-python -m jevidence.data data --download                # 1. download the seven evaluation datasets into data/
-python scripts/evaluate.py --model qwen3.5-4b           # 2. score all 3,279 questions
-python scripts/reproduce_table.py --model qwen3.5-4b    # 3. compare your numbers with the paper's
+python -m jevidence.data data --download
 ```
 
-Step 1 needs the evaluation-data link under [Data](#data); until that link is set, it exits
-with an error.
+This puts the seven evaluation datasets (3,279 questions) into `data/` and checks every file. It needs the
+evaluation-data link under [Data](#data); until that link is set, it exits with an error.
 
-Step 3 prints a table with one row per number: one method on one dataset under one metric. Each row shows your
-value, the paper's value and their difference, and passes if the difference is at most 1.0 percentage point.
+**Step 2. Score every question.**
+
+```bash
+python scripts/evaluate.py --model qwen3.5-4b
+```
+
+This runs the model on all 3,279 questions and writes the results to `results/qwen3.5-4b/`. Two options:
+
+- `--loo` also runs leave-one-out, at about 37 extra forward passes per question.
+- `--dataset scifact` runs one dataset only.
+
+| Model | Time for step 2 | Time with `--loo` |
+|---|---:|---:|
+| `qwen3.5-4b` | 7 min | 4.6 h |
+| `gemma4-12b` | 6 min | 5.0 h |
+| `qwen3.6-27b` | 16 min | 9 to 10 h |
+| `gemma4-31b` | 14 min | 9 to 10 h |
+
+Times are on one NVIDIA H200, without model loading: 0.1 to 0.3 seconds per question, nearly all of it the model's
+own forward pass.
+
+**Step 3. Compare with the paper.**
+
+```bash
+python scripts/reproduce_table.py --model qwen3.5-4b
+```
+
+This prints a table with one row per number: one method on one dataset under one metric. Each row shows your value,
+the paper's value and their difference, and passes if the difference is at most 1.0 percentage point.
 
 ```text
 qwen3.5-4b: your run against the paper, in percent. A row passes if the two values differ by at most 1.0 points.
@@ -196,21 +225,15 @@ qwen3.5-4b: your run against the paper, in percent. A row passes if the two valu
 56 of 56 rows pass. Table written to results/qwen3.5-4b/table.json
 ```
 
-`56 of 56 rows pass` means the paper's numbers for that model are reproduced. The main ones (paper, Figure 3 and
-Appendix B.2):
+`56 of 56 rows pass` means the paper's numbers for that model are reproduced. The main ones, over all 3,279
+questions (paper, Figure 3 and Appendix B.2):
 
-| Model | Jevidence Hit@1 | Leave-one-out Hit@1 | Time for all 3,279 questions | Same, with `--loo` |
-|---|---:|---:|---:|---:|
-| `qwen3.5-4b` | **73.8** | 66.3 | 7 min | 4.6 h |
-| `gemma4-12b` | **89.0** | 63.9 | 6 min | 5.0 h |
-| `qwen3.6-27b` | **77.9** | 73.2 | 16 min | 9 to 10 h |
-| `gemma4-31b` | **88.9** | 62.9 | 14 min | 9 to 10 h |
-
-Times are for step 2 on one NVIDIA H200, without model loading: 0.1 to 0.3 seconds per question, nearly all of it
-the model's own forward pass. Two options for step 2:
-
-- `--loo` also runs leave-one-out, at about 37 extra forward passes per question.
-- `--dataset scifact` runs one dataset only.
+| Model | Jevidence Hit@1 | Leave-one-out Hit@1 |
+|---|---:|---:|
+| `qwen3.5-4b` | **73.8** | 66.3 |
+| `gemma4-12b` | **89.0** | 63.9 |
+| `qwen3.6-27b` | **77.9** | 73.2 |
+| `gemma4-31b` | **88.9** | 62.9 |
 
 <details>
 <summary><b>Results by GPU</b></summary>
