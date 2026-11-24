@@ -53,8 +53,12 @@ class Jevidence:
     @classmethod
     def load(cls, probe: str, device: str = "cuda", model_path: str | None = None) -> "Jevidence":
         """A released probe by model name (or a probe file) and its decision model at the pinned revision
-        (`model_path`: a local copy of that revision)."""
+        (`model_path`: a local copy of that revision). Probes marked not runnable (the System One models) are refused:
+        their models need a loader, attention mask or decision readout that this release does not have."""
         p = Probe.load(probe)
+        if not p.runnable:
+            raise NotImplementedError(f"the probe weights for {p.hf_id} are included, but this release cannot load that "
+                                      "model yet; see the Models section of the README")
         return cls(p, DecisionModel.load(p.hf_id, p.revision, device, model_path))
 
     def __call__(self, question: str, options: list, context: str | None = None,

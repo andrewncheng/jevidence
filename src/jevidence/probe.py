@@ -28,6 +28,8 @@ class Probe:
     heads: int                   # H: total number of heads in those layers
     window: int                  # K: positions before T whose attention is averaged
     theta: np.ndarray            # 2H weights, float32: H for A_T, then H for the mean over T-1..T-K
+    runnable: bool = True        # False: this release cannot load the probe's model (the System One models), so
+                                 # Jevidence.load refuses the probe; the file then has "runnable": false
 
     @classmethod
     def load(cls, name_or_path: str | Path) -> "Probe":
@@ -37,16 +39,21 @@ class Probe:
         theta = np.asarray(spec["theta"], dtype=np.float32)
         if weights_sha256(theta) != spec["theta_sha256"]:
             raise ValueError(f"{path}: probe weights do not match their checksum")
+        runnable = spec.get("runnable", True)
+        if not isinstance(runnable, bool):
+            raise ValueError(f"{path}: \"runnable\" must be true or false, found {runnable!r}")
         probe = cls(spec["name"], spec["hf_id"], spec["revision"], tuple(spec["layers"]), spec["heads"],
-                    spec["window"], theta)
+                    spec["window"], theta, runnable)
         if theta.shape != (2 * probe.heads,):
             raise ValueError(f"{path}: expected {2 * probe.heads} weights, found {theta.shape}")
         return probe
 
     def save(self, path: str | Path) -> None:
         spec = {"name": self.name, "hf_id": self.hf_id, "revision": self.revision, "layers": list(self.layers),
-                "heads": self.heads, "window": self.window, "theta": [float(v) for v in self.theta],
-                "theta_sha256": weights_sha256(self.theta)}
+                "heads": self.heads, "window": self.window}
+        if not self.runnable:
+            spec["runnable"] = False                          # written only when false: runnable files keep the format
+        spec |= {"theta": [float(v) for v in self.theta], "theta_sha256": weights_sha256(self.theta)}
         Path(path).write_text("{\n" + ",\n".join(f" {json.dumps(k)}: {json.dumps(v)}" for k, v in spec.items()) + "\n}\n")
 
     def scores(self, attention: torch.Tensor) -> np.ndarray:

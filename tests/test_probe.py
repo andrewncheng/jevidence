@@ -4,9 +4,26 @@ import numpy as np
 import pytest
 import torch
 
+from jevidence import pipeline
+from jevidence.pipeline import Jevidence
 from jevidence.probe import PROBES, Probe, features, linear_scores, training_free_theta, weights_sha256
 
 PAPER = {"gemma4-31b": (320, 3), "gemma4-12b": (128, 15), "qwen3.6-27b": (384, 9), "qwen3.5-4b": (128, 11)}  # H, K
+SYSTEM_ONE = {                     # H, K, model: probe weights only; this release cannot run these models yet
+    "jeff-1.1-large": (320, 11, "jgeuter/Jeff-1.1-Large"),
+    "jeff-1.1-medium": (128, 13, "jgeuter/Jeff-1.1-Medium"),
+    "jeff-1.1-qwen-27b": (384, 8, "jgeuter/Jeff-1.1-Qwen-27B"),
+    "jeff-1.1-qwen-4b": (128, 8, "jgeuter/Jeff-1.1-Qwen-4B"),
+    "decider-flash-v1.3-4b": (128, 6, "perplexity-ai/pplx-decider-flash-v1.3"),
+    "d3": (384, 15, "vllm-sr/d3"),
+    "basal-omni-1.0-ultra": (320, 1, "Remek/basal-omni-1.0-ultra"),
+    "startlux-decision-v1.1-27b": (384, 5, "startlux-models/StartLux-Decision-v1.1-27B-Instant"),
+}
+RELEASED = sorted(PAPER) + sorted(SYSTEM_ONE)
+
+
+def no_model_download(*args, **kwargs):
+    raise AssertionError("this test must not load or download a model")
 
 
 def test_features_are_the_readout_and_the_mean_of_the_window():
@@ -45,10 +62,63 @@ def test_probe_file_round_trip_and_checksum(tmp_path):
         Probe.load(tmp_path / "r.json")
 
 
-@pytest.mark.parametrize("name", sorted(PAPER))
+def test_the_runnable_flag_round_trips_and_is_written_only_when_false(tmp_path):
+    probe = Probe("tiny", "org/tiny", "0" * 40, (1, 3), 2, 1, np.arange(4, dtype=np.float32), runnable=False)
+    probe.save(tmp_path / "off.json")
+    assert json.loads((tmp_path / "off.json").read_text())["runnable"] is False
+    assert Probe.load(tmp_path / "off.json").runnable is False
+    Probe("tiny", "org/tiny", "0" * 40, (1, 3), 2, 1, np.arange(4, dtype=np.float32)).save(tmp_path / "on.json")
+    assert "runnable" not in json.loads((tmp_path / "on.json").read_text())
+    assert Probe.load(tmp_path / "on.json").runnable is True
+    spec = json.loads((tmp_path / "off.json").read_text())
+    spec["runnable"] = "no"
+    (tmp_path / "off.json").write_text(json.dumps(spec))
+    with pytest.raises(ValueError, match="runnable"):
+        Probe.load(tmp_path / "off.json")
+
+
+def test_the_released_probe_files_are_the_four_base_llms_and_the_system_one_models():
+    assert sorted(path.stem for path in PROBES.glob("*.json")) == sorted(RELEASED)
+
+
+@pytest.mark.parametrize("name", RELEASED)
 def test_released_probes_match_the_paper_specification(name):
     probe = Probe.load(name)                                                     # by name, from the package
-    heads, window = PAPER[name]
+    spec = json.loads((PROBES / f"{name}.json").read_text())
+    heads, window = PAPER[name] if name in PAPER else SYSTEM_ONE[name][:2]
     assert (probe.heads, probe.window, probe.theta.shape) == (heads, window, (2 * heads,))
-    assert len(probe.revision) == 40 and weights_sha256(probe.theta) == json.loads(
-        (PROBES / f"{name}.json").read_text())["theta_sha256"]
+    assert (spec["heads"], spec["window"], spec["name"]) == (heads, window, name)
+    assert len(probe.revision) == 40 and weights_sha256(probe.theta) == spec["theta_sha256"]
+    assert probe.runnable == (name in PAPER)
+    if name in SYSTEM_ONE:
+        assert probe.hf_id == SYSTEM_ONE[name][2]
+
+
+def test_saving_a_released_probe_reproduces_its_file_byte_for_byte(tmp_path):
+    for name in RELEASED:
+        Probe.load(name).save(tmp_path / f"{name}.json")
+        assert (tmp_path / f"{name}.json").read_bytes() == (PROBES / f"{name}.json").read_bytes(), name
+
+
+@pytest.mark.parametrize("name", sorted(SYSTEM_ONE))
+def test_jevidence_load_refuses_the_system_one_models_without_loading_them(name, monkeypatch):
+    monkeypatch.setattr(pipeline.DecisionModel, "load", no_model_download)
+    with pytest.raises(NotImplementedError) as refused:
+        Jevidence.load(name)
+    message = str(refused.value)
+    assert message == (f"the probe weights for {SYSTEM_ONE[name][2]} are included, but this release cannot load that "
+                       "model yet; see the Models section of the README")
+    assert Probe.load(name).theta.shape == (2 * SYSTEM_ONE[name][0],)           # the weights stay available
+
+
+def test_jevidence_load_passes_the_base_llm_probes_to_the_model_loader(monkeypatch):
+    class Loading(Exception):
+        pass
+
+    def loading(hf_id, revision, *args, **kwargs):
+        raise Loading(hf_id)
+
+    monkeypatch.setattr(pipeline.DecisionModel, "load", loading)
+    for name in sorted(PAPER):
+        with pytest.raises(Loading):
+            Jevidence.load(name)

@@ -247,20 +247,23 @@ The paper evaluates Jevidence on two groups of models:
 - **System One models**: language models tuned to answer decision questions in a single forward pass.
 - **Base LLMs**: ordinary open models, prompted to answer the same questions.
 
-Each model has its own probe. The probe name is the argument to `Jevidence.load(...)`.
+Each model has its own probe, a JSON file in [`src/jevidence/probes/`](src/jevidence/probes) named after the model.
+"Yes" in the third column means `Jevidence.load("<probe name>")` runs the model end to end. "Weights only" means the
+probe weights are included and `Probe.load("<probe name>")` reads them, but this release cannot load that model yet,
+so `Jevidence.load` stops with an error.
 
 | Model | Probe name | Runs with this release | Minimum GPU memory | Hugging Face |
 |---|---|---|---:|---|
 | **System One models** | | | | |
-| Jeff-1.1-Large | not yet included <!-- TODO(probe) --> | no | | [Jeff 1.1](https://huggingface.co/collections/jgeuter/jeff-11) |
-| Jeff-1.1-Medium | not yet included <!-- TODO(probe) --> | no | | [Jeff 1.1](https://huggingface.co/collections/jgeuter/jeff-11) |
-| Jeff-1.1-Qwen-27B | not yet included <!-- TODO(probe) --> | no | | [Jeff 1.1](https://huggingface.co/collections/jgeuter/jeff-11) |
-| Jeff-1.1-Qwen-4B | not yet included <!-- TODO(probe) --> | no | | [Jeff 1.1](https://huggingface.co/collections/jgeuter/jeff-11) |
-| Decider v1.3 (27B) | not yet included <!-- TODO(probe) --> | no | | [Decider v1.3](https://huggingface.co/collections/perplexity-ai/decider-v13) |
-| Decider Flash v1.3 (4B) | not yet included <!-- TODO(probe) --> | no | | [Decider v1.3](https://huggingface.co/collections/perplexity-ai/decider-v13) |
-| d3 | not yet included <!-- TODO(probe) --> | no | | [vllm-sr/d3](https://huggingface.co/vllm-sr/d3) |
-| basal-omni-1.0-ultra | not yet included <!-- TODO(probe) --> | no | | [Remek/basal-omni-1.0-ultra](https://huggingface.co/Remek/basal-omni-1.0-ultra) |
-| StartLux-Decision-v1.1-27B-Instant | not yet included <!-- TODO(probe) --> | no | | [startlux-models/StartLux-Decision-v1.1-27B-Instant](https://huggingface.co/startlux-models/StartLux-Decision-v1.1-27B-Instant) |
+| Jeff-1.1-Large | `jeff-1.1-large` | weights only | | [Jeff 1.1](https://huggingface.co/collections/jgeuter/jeff-11) |
+| Jeff-1.1-Medium | `jeff-1.1-medium` | weights only | | [Jeff 1.1](https://huggingface.co/collections/jgeuter/jeff-11) |
+| Jeff-1.1-Qwen-27B | `jeff-1.1-qwen-27b` | weights only | | [Jeff 1.1](https://huggingface.co/collections/jgeuter/jeff-11) |
+| Jeff-1.1-Qwen-4B | `jeff-1.1-qwen-4b` | weights only | | [Jeff 1.1](https://huggingface.co/collections/jgeuter/jeff-11) |
+| Decider v1.3 (27B) | not yet included <!-- TODO(probe): choose the window, K = 6 or K = 8 --> | no | | [Decider v1.3](https://huggingface.co/collections/perplexity-ai/decider-v13) |
+| Decider Flash v1.3 (4B) | `decider-flash-v1.3-4b` | weights only | | [Decider v1.3](https://huggingface.co/collections/perplexity-ai/decider-v13) |
+| d3 | `d3` | weights only | | [vllm-sr/d3](https://huggingface.co/vllm-sr/d3) |
+| basal-omni-1.0-ultra | `basal-omni-1.0-ultra` | weights only | | [Remek/basal-omni-1.0-ultra](https://huggingface.co/Remek/basal-omni-1.0-ultra) |
+| StartLux-Decision-v1.1-27B-Instant | `startlux-decision-v1.1-27b` | weights only | | [startlux-models/StartLux-Decision-v1.1-27B-Instant](https://huggingface.co/startlux-models/StartLux-Decision-v1.1-27B-Instant) |
 | **Base LLMs** | | | | |
 | Qwen3.5-4B | `qwen3.5-4b` | yes | 16 GB | [Qwen/Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B) |
 | Gemma-4-12B | `gemma4-12b` | yes | 32 GB | [google/gemma-4-12B-it](https://huggingface.co/google/gemma-4-12B-it) |
@@ -296,7 +299,7 @@ This repository does not include the paper's other attribution baselines, its fi
 
 ```text
 src/jevidence/          the package, one file per step
-src/jevidence/probes/   the four fitted probes (JSON)
+src/jevidence/probes/   one fitted probe per model (JSON)
 scripts/                evaluate.py, reproduce_table.py, fit_probe.py
 expected/               the paper's numbers, read by reproduce_table.py
 data/                   the evaluation data goes here; README.md gives its format

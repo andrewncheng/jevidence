@@ -16,7 +16,7 @@ Read `README.md` first. This file is the map, the commands, the costs and the ru
 | - | `metrics.py` | marked units, Hit@k, Recall@k, AUROC, document-bootstrap intervals, per-record summaries | Sec. 3 |
 | - | `data.py` | the evaluation data: download, checksums, loading, assembling the fallback form | Sec. 3, A.4 |
 | - | `fit.py` | fitting theta (a re-implementation): per-question Pearson loss, selection criterion Q | App. A.1 |
-| - | `probes/<model>.json` | the four released probes (K, H and weights) | App. A.1 |
+| - | `probes/<model>.json` | one released probe per model (K, H and weights); files with `"runnable": false` are weights only | App. A.1 |
 | - | `scripts/evaluate.py` | runs a model on datasets, writes per-question records and metrics | |
 | - | `scripts/reproduce_table.py` | compares records with `expected/<model>.json`, pass/fail per cell | |
 | - | `scripts/fit_probe.py` | the fitting recipe for your own questions (needs a GPU) | App. A.1 |
@@ -103,7 +103,7 @@ the simplest way to parallelize leave-one-out. Run models only on a GPU machine 
 ## Parity record
 
 On one H200 with the pinned versions, against the reference runs behind the paper's tables (all 3,279 questions,
-each of the four models):
+each of the four base LLMs):
 
 - prompt token ids and token-to-unit maps: identical for every question (CPU check with each model's tokenizer);
 - Jevidence scores: largest absolute difference 5e-5 (scores are of order 1 to 10), the same top-ranked unit on every
