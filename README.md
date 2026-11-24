@@ -28,7 +28,7 @@ A language model is given a context (a passage of text), a question and a few an
 Jevidence shows which sentences of the context that choice rests on. It reads the attention the model already computed while deciding, so
 it needs no second model call.
 
-This is the code for the paper *Fast evidence localization for System One models*.
+This is the code for the paper *Jevidence: Evidence for System One Model Decisions*.
 
 ## Installation
 
