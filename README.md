@@ -209,27 +209,6 @@ qwen3.5-4b: your run against the paper, in percent. A row passes if the two valu
 `56 of 56 rows pass` means the paper's numbers for that model are reproduced. The main ones (paper, Figure 3 and
 Appendix B.2):
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/results-dark.svg">
-    <img src="assets/results.svg" width="92%" alt="Hit@1 of Jevidence and leave-one-out on the four models, with the time to run all 3,279 questions; the same numbers are in a table below">
-  </picture>
-</p>
-
-Hit@1 is the percentage of questions whose top-ranked unit was marked as evidence by human annotators. The times
-are for step 2 as a whole: all 3,279 questions on one NVIDIA H200, without model loading. That is 0.1 to 0.3 seconds
-per question, nearly all of it the model's own forward pass.
-
-Step 2 also reports Recall@5, AUROC, the model's accuracy, and a baseline without fitted weights (the training-free
-sum; paper, Appendix A.2), for each dataset and for all questions together. Two options:
-
-- `--loo` also runs leave-one-out, at about 37 extra forward passes per question.
-- `--dataset scifact` runs one dataset only.
-
-<details>
-<summary><b>The numbers in the chart, as a table</b></summary>
-<br>
-
 | Model | Jevidence Hit@1 | Leave-one-out Hit@1 | Time for all 3,279 questions | Same, with `--loo` |
 |---|---:|---:|---:|---:|
 | `qwen3.5-4b` | **73.8** | 66.3 | 7 min | 4.6 h |
@@ -237,7 +216,11 @@ sum; paper, Appendix A.2), for each dataset and for all questions together. Two 
 | `qwen3.6-27b` | **77.9** | 73.2 | 16 min | 9 to 10 h |
 | `gemma4-31b` | **88.9** | 62.9 | 14 min | 9 to 10 h |
 
-</details>
+Times are for step 2 on one NVIDIA H200, without model loading: 0.1 to 0.3 seconds per question, nearly all of it
+the model's own forward pass. Two options for step 2:
+
+- `--loo` also runs leave-one-out, at about 37 extra forward passes per question.
+- `--dataset scifact` runs one dataset only.
 
 <details>
 <summary><b>Results by GPU</b></summary>
