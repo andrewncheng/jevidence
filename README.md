@@ -222,9 +222,9 @@ questions (paper, Figure 3 and Appendix B.2):
 <summary><b>Results by GPU</b></summary>
 <br>
 
-On an NVIDIA H200 the numbers match the paper exactly. On other GPUs they can differ by about one point. 
-For example, the two A100 failures below are due to the the baseline training-free sum and 1.1 points from the paper.
-
+On an NVIDIA H200 the numbers match the paper exactly. On other GPUs they can differ by about one point. A row fails
+when it is more than 1.0 percentage point from the paper's value. The two A100 failures below are both the baseline
+(the training-free sum), at 1.0 and 1.1 points from the paper; every Jevidence row passed.
 
 | GPU | Model | Rows that pass | Decisions that differ from the paper |
 |---|---|---:|---:|
@@ -232,8 +232,6 @@ For example, the two A100 failures below are due to the the baseline training-fr
 | H200 | `gemma4-12b` | 56 of 56 | 0 of 3,279 |
 | A100 | `qwen3.5-4b` | 56 of 56 | 16 of 3,279 |
 | A100 | `gemma4-12b` | 54 of 56 | 27 of 3,279 |
-
-
 
 </details>
 
