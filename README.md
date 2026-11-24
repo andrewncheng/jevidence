@@ -26,7 +26,7 @@
 
 
 
-A System One model requires three inputs: context (e.g., textual documents), a multiple-choice question, and a set of options. In turn, it performs one forward pass on the inputs to produce a probability distribution over the set of options. Jevidence retrieves the relevant context to answer the question. It does this by probing the attention scores computed during the forward pass.
+A System One model requires three inputs: context (e.g., textual documents), a multiple-choice question, and a set of options. In turn, it performs one forward pass on the inputs to produce a probability distribution over the set of options. Jevidence augments this output with the relevant context to answer the question while maintaining the efficiencies of System One models. In short, it simply linearly probes the attention scores computed during the forward pass to score context segments returns the segments with the top scores.
 
 
 Code for the paper *Jevidence: Evidence for System One Model Decisions*.
