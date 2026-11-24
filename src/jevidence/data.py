@@ -1,0 +1,175 @@
+"""The seven evaluation sets (paper, Section 3 and Appendix A.4): download, checksums, loading.
+
+One JSONL file per dataset, one question per line:
+  id, dataset, question, options [{key, text}] (in prompt order), answer (the correct option key),
+  units (the document cut into units; "".join(units) is the document), evidence (indices of the marked units),
+  evidence_spans (the annotated character spans in the document), document_id (questions on the same document share
+  it; intervals resample it), source (where the question comes from in the original release).
+
+A set whose text is not redistributed ships in the fallback form instead: fallback/<dataset>.jsonl holds every field
+except the text (unit character offsets, labels, ids, the sha256 of each question and document; rows whose text is
+shipped can carry "question" and "document" inline), and data/fetch_<dataset>.py rebuilds the missing text from the
+original release into texts/<dataset>.jsonl ({"id", "question", "document"} per line). `assemble` joins them into
+<dataset>.jsonl, byte-identical to the full file, so one checksum covers both forms.
+
+    python -m jevidence.data data --download     # download and unpack the data bundle into data/, then verify
+    python -m jevidence.data data                # assemble fallback-form sets, then verify every file
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+import tarfile
+import urllib.request
+from dataclasses import dataclass
+from pathlib import Path
+
+from .prompt import Option
+
+# PLACEHOLDER: the address of the data bundle (jevidence-data-v1.tar.gz) is set here once the data is hosted.
+DATA_URL = "https://PLACEHOLDER.invalid/jevidence-data-v1.tar.gz"
+DATASETS = ("multirc", "scifact", "contractnli", "hotpotqa", "finqa", "evidence_inference", "conditionalqa")
+QUESTIONS = {"multirc": 598, "scifact": 354, "contractnli": 206, "hotpotqa": 598, "finqa": 551,
+             "evidence_inference": 527, "conditionalqa": 445}                       # 3,279 in all
+FETCH_SCRIPTS = ("multirc",)                                                         # data/fetch_<dataset>.py
+SHA256 = {
+    "multirc": "a6a078b3d201371478656fa8894cdfc1a0ce549ea5afaadc483c91467b1c5994",
+    "scifact": "f1e1e6f6342261f1b2593aa40053f127159ab802ebc2809d6070f5c41d7be93a",
+    "contractnli": "ce698ee79861b5e47d831795b70a42ff9b5291b8aa52cf2c8f5585e66f1df439",
+    "hotpotqa": "8225928851fd06c837419d26396dcfdf5c027bf38593706fcebe75469ad11446",
+    "finqa": "d37f63e4c686319663b4a516f7adb8723ad184d4577bd6c552ca69fb59b433b4",
+    "evidence_inference": "6f89ab29d962e7a3daa095917ce790eb9313b735dbb37a610a3895ab314df714",
+    "conditionalqa": "b283ca6bed50de7070a262426bc463df369c1afff2c53f7aab7aab3870b403c8",
+}
+
+
+@dataclass(frozen=True)
+class Question:
+    id: str
+    dataset: str
+    question: str
+    options: tuple[Option, ...]
+    answer: str
+    units: tuple[str, ...]
+    evidence: tuple[int, ...]
+    evidence_spans: tuple[tuple[int, int], ...]
+    document_id: str
+    source: dict
+
+    @property
+    def document(self) -> str:
+        return "".join(self.units)
+
+
+def path_of(dataset: str, data_dir: str | Path) -> Path:
+    if dataset not in DATASETS:
+        raise ValueError(f"unknown dataset {dataset!r}; choose from {DATASETS}")
+    return Path(data_dir) / f"{dataset}.jsonl"
+
+
+def verify(dataset: str, data_dir: str | Path) -> None:
+    path = path_of(dataset, data_dir)
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    if digest != SHA256[dataset]:
+        raise ValueError(f"{path}: sha256 {digest} does not match the released file ({SHA256[dataset]})")
+
+
+def load(dataset: str, data_dir: str | Path = "data") -> list[Question]:
+    """All questions of one evaluation set, in file order, after verifying the file's checksum (a set in the
+    fallback form is assembled first)."""
+    if not path_of(dataset, data_dir).exists():
+        assemble(dataset, data_dir)
+    verify(dataset, data_dir)
+    return read(path_of(dataset, data_dir))
+
+
+def assemble(dataset: str, data_dir: str | Path) -> Path:
+    """Write <dataset>.jsonl from fallback/<dataset>.jsonl and, for the rows without their text inline, the fetched
+    texts/<dataset>.jsonl. Refuses to write anything that differs from the released file."""
+    root = Path(data_dir)
+    fallback = root / "fallback" / f"{dataset}.jsonl"
+    if not fallback.exists():
+        raise FileNotFoundError(f"{dataset}: neither {path_of(dataset, root)} nor {fallback} exists (see data/README.md)")
+    rows = [json.loads(line) for line in fallback.read_text("utf-8").splitlines()]
+    texts = {}
+    if not all("document" in r for r in rows):
+        fetched = root / "texts" / f"{dataset}.jsonl"
+        if not fetched.exists():
+            how = (f"run data/fetch_{dataset}.py {root}" if dataset in FETCH_SCRIPTS else
+                   f"no fetch script exists for {dataset} (only for {', '.join(FETCH_SCRIPTS)})")
+            raise FileNotFoundError(f"{dataset}: {fetched} is missing; {how}; see data/README.md")
+        texts = {t["id"]: t for t in map(json.loads, fetched.read_text("utf-8").splitlines())}
+    lines = []
+    for row in rows:
+        text = {**texts.get(row["id"], {}), **{k: row[k] for k in ("question", "document") if k in row}}
+        for field in ("question", "document"):
+            if hashlib.sha256(text[field].encode("utf-8")).hexdigest() != row[f"{field}_sha256"]:
+                raise ValueError(f"{dataset} {row['id']}: the fetched {field} differs from the released one")
+        full = {"id": row["id"], "dataset": row["dataset"], "question": text["question"], "options": row["options"],
+                "answer": row["answer"], "units": [text["document"][a:b] for a, b in row["unit_offsets"]],
+                "evidence": row["evidence"], "evidence_spans": row["evidence_spans"],
+                "document_id": row["document_id"], "source": row["source"]}
+        lines.append(json.dumps(full, ensure_ascii=False) + "\n")
+    content = "".join(lines).encode("utf-8")
+    if hashlib.sha256(content).hexdigest() != SHA256[dataset]:
+        raise ValueError(f"{dataset}: the assembled file does not match the released checksum")
+    path = path_of(dataset, root)
+    path.write_bytes(content)
+    return path
+
+
+def read(path: str | Path) -> list[Question]:
+    """Questions from any JSONL file in this format (no checksum; the evaluation fields may be absent)."""
+    out = []
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        r = json.loads(line)
+        out.append(Question(r["id"], r.get("dataset", ""), r["question"],
+                            tuple(Option(o["key"], o["text"]) for o in r["options"]), r.get("answer", ""),
+                            tuple(r["units"]), tuple(r.get("evidence", ())),
+                            tuple(tuple(s) for s in r.get("evidence_spans", ())), r.get("document_id", r["id"]),
+                            r.get("source", {})))
+    return out
+
+
+def download(data_dir: str | Path) -> None:
+    """Download the data bundle and unpack it into data_dir."""
+    if "PLACEHOLDER" in DATA_URL:
+        raise RuntimeError("the data is not hosted yet (DATA_URL in jevidence/data.py is a placeholder)")
+    root = Path(data_dir)
+    root.mkdir(parents=True, exist_ok=True)
+    archive = root / Path(DATA_URL).name
+    urllib.request.urlretrieve(DATA_URL, archive)
+    with tarfile.open(archive) as tar:
+        tar.extractall(root, filter="data")
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(prog="python -m jevidence.data",
+                                 description="Verify the evaluation files (assembling sets that came in the fallback "
+                                             "form); exit code 1 if any is missing or differs from the release.")
+    ap.add_argument("data_dir", nargs="?", default="data")
+    ap.add_argument("--download", action="store_true", help=f"first download and unpack {DATA_URL}")
+    a = ap.parse_args()
+    if a.download:
+        try:
+            download(a.data_dir)
+        except (RuntimeError, OSError, tarfile.TarError) as error:
+            print(f"download failed: {error}; see data/README.md for the manual steps", file=sys.stderr)
+            return 1
+    failed = []
+    for name in DATASETS:
+        try:
+            if not path_of(name, a.data_dir).exists():
+                assemble(name, a.data_dir)
+            verify(name, a.data_dir)
+            print(f"ok      {name}")
+        except (OSError, ValueError) as error:
+            failed.append(name)
+            print(f"FAILED  {name}: {error}")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

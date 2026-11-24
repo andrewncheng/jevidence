@@ -1,0 +1,422 @@
+{
+ "models": {
+  "gemma4-31b": {
+   "hf_id": "google/gemma-4-31B-it",
+   "revision": "842da3794eaa0b77d5f08bae87a17459d91ff475"
+  },
+  "gemma4-12b": {
+   "hf_id": "google/gemma-4-12B-it",
+   "revision": "707f0a3b8a3c7ad586ed01e27eafbad8a27dd0f7"
+  },
+  "qwen3.6-27b": {
+   "hf_id": "Qwen/Qwen3.6-27B",
+   "revision": "6a9e13bd6fc8f0983b9b99948120bc37f49c13e9"
+  },
+  "qwen3.5-4b": {
+   "hf_id": "Qwen/Qwen3.5-4B",
+   "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a"
+  }
+ },
+ "questions": {
+  "gemma4-31b": [
+   {
+    "dataset": "multirc",
+    "id": "hx-multirc-54b0b18745ce",
+    "n_tokens": 462,
+    "ids_sha256": "aab132aef4f719c40817206aba5b83f44baa7c577ef3a917cff8e85081128f2d",
+    "token_unit_sha256": "a1d8a68c5be8db7a93efb589b76b2af0cf7da1f3dbc9673ccdbde24489323100"
+   },
+   {
+    "dataset": "multirc",
+    "id": "hx-multirc-a18b8ad98123",
+    "n_tokens": 318,
+    "ids_sha256": "75d375aadf63fecefa158e4cd84045983441d6e81fb1c2045f3ed6a048f67283",
+    "token_unit_sha256": "3c93736e5a4d12f2daa1cbe342cce2079fbfe205ac7dd6a6db7d0b4674b409a9"
+   },
+   {
+    "dataset": "scifact",
+    "id": "hx-scifact-9b1b3cbcfc6e",
+    "n_tokens": 365,
+    "ids_sha256": "7720ff86e39edccab3f4a8804f1f3ab43b5b469469f6a48fe3ebbbf02139f906",
+    "token_unit_sha256": "843e6d4ffdf09e5089dad0f7cb8d751baf960891c5dca42ec5ade6d000d2e5fd"
+   },
+   {
+    "dataset": "scifact",
+    "id": "hx-scifact-140caa839fa4",
+    "n_tokens": 371,
+    "ids_sha256": "0008e5a002b00cd95c71ed30addb39a9fb826e9a3ab7ae333d006b7905839818",
+    "token_unit_sha256": "36d7ecff3d45633c2edec8e5c2700f34cd400491f1727276f4371f269fdc2b4e"
+   },
+   {
+    "dataset": "contractnli",
+    "id": "hx-contractnli-5e1cf1491282",
+    "n_tokens": 1648,
+    "ids_sha256": "599a99cbcc6094f704379963bc26521cfde788162446f2addca2e95fabcfa7b0",
+    "token_unit_sha256": "db7c0457d8f49c113ec1969ce90c7933dfb2e2ac14369872fdc2f3f09b2e593c"
+   },
+   {
+    "dataset": "contractnli",
+    "id": "hx-contractnli-09d2c8316dbe",
+    "n_tokens": 2151,
+    "ids_sha256": "96f2e1c39f27432dc6efe0d1a566856c1d686374d0d4723523eaeea6ce364482",
+    "token_unit_sha256": "dbc7d6a85915a56a20ee64dae3a4b5e4dcb89c2a51e032e5ccd3cbd394b96600"
+   },
+   {
+    "dataset": "hotpotqa",
+    "id": "hx-hotpotqa-1ceffe3a97e9",
+    "n_tokens": 1765,
+    "ids_sha256": "62d9ccd8a700110b959ffe220d1319309fd251e56f16b6c62930934b959f1756",
+    "token_unit_sha256": "57140a6089eac1fa484645f6e034eea0dfa6137f5f65ca2f5644dcb81e3ac319"
+   },
+   {
+    "dataset": "hotpotqa",
+    "id": "hx-hotpotqa-adb8eaacef67",
+    "n_tokens": 1446,
+    "ids_sha256": "a14f090dae98be0e7f0e3f5ef3397e4107f50eda622cdc41cf9f6ebbdea541c2",
+    "token_unit_sha256": "9f8d85ce61f928eef6197342a5fe144eb5a2fb5dde23461330d128099997f4c4"
+   },
+   {
+    "dataset": "finqa",
+    "id": "hx-finqa-b31ea2bcda10",
+    "n_tokens": 1951,
+    "ids_sha256": "e1e6990700f536fb54cb716de90b3fd20d6a28d2febd5b2a8cc01bc4acac4bdb",
+    "token_unit_sha256": "6b51877eb0cff0b26dfe277d335c5fe9fe431713fed57f1a023ae42b7ea94932"
+   },
+   {
+    "dataset": "finqa",
+    "id": "hx-finqa-ddb556fcecad",
+    "n_tokens": 1487,
+    "ids_sha256": "9fb797e7231d92879fa1286db9c925171c9ae5f4a52e1d7bca03395901f84a6c",
+    "token_unit_sha256": "4f0ff00c27fbf300dcb3dbb4138fb03f3529e0e796c76de52488c2e7ea97bf8e"
+   },
+   {
+    "dataset": "evidence_inference",
+    "id": "hx-evinf-86c3cdca603b",
+    "n_tokens": 4407,
+    "ids_sha256": "90823d9e7da93b9e6a3ea97eb19ed3514ba8c0a37f73fef734c9c3dbb513e5ae",
+    "token_unit_sha256": "63316963fbce4119b59afaee7a297a20be6a18e19a9f2d3f6198a6180b48bddb"
+   },
+   {
+    "dataset": "evidence_inference",
+    "id": "hx-evinf-267859950254",
+    "n_tokens": 1233,
+    "ids_sha256": "575eeafbe77aff7f43e9a756bde49c6485d14a4a757baedea577eb52f6fb26dc",
+    "token_unit_sha256": "c3b915f5b1999b7a813bb66776f4fc0047ac34dbb553886ccfcf55f6e40a56a1"
+   },
+   {
+    "dataset": "conditionalqa",
+    "id": "hx-conditionalqa-85ef28bf2bb2",
+    "n_tokens": 1063,
+    "ids_sha256": "ccc8796fd4f6478161cd09b3112b17deb867835ad718a8522a6d88faadebcfbc",
+    "token_unit_sha256": "6f40abe51c50b61034927bc8f2b735bf8aac4252cf50cacb0978f2ffc45beb6e"
+   },
+   {
+    "dataset": "conditionalqa",
+    "id": "hx-conditionalqa-66e075b4a21d",
+    "n_tokens": 1988,
+    "ids_sha256": "57889b87bf77a6214a9526a22ae8201f6ca21f7fb1fc18d400f090311e14099c",
+    "token_unit_sha256": "1f1139f91a78c851f038f8d54fbc46810874598a308bc291610e9f7afd8c89cc"
+   }
+  ],
+  "gemma4-12b": [
+   {
+    "dataset": "multirc",
+    "id": "hx-multirc-54b0b18745ce",
+    "n_tokens": 462,
+    "ids_sha256": "aab132aef4f719c40817206aba5b83f44baa7c577ef3a917cff8e85081128f2d",
+    "token_unit_sha256": "a1d8a68c5be8db7a93efb589b76b2af0cf7da1f3dbc9673ccdbde24489323100"
+   },
+   {
+    "dataset": "multirc",
+    "id": "hx-multirc-a18b8ad98123",
+    "n_tokens": 318,
+    "ids_sha256": "75d375aadf63fecefa158e4cd84045983441d6e81fb1c2045f3ed6a048f67283",
+    "token_unit_sha256": "3c93736e5a4d12f2daa1cbe342cce2079fbfe205ac7dd6a6db7d0b4674b409a9"
+   },
+   {
+    "dataset": "scifact",
+    "id": "hx-scifact-9b1b3cbcfc6e",
+    "n_tokens": 365,
+    "ids_sha256": "7720ff86e39edccab3f4a8804f1f3ab43b5b469469f6a48fe3ebbbf02139f906",
+    "token_unit_sha256": "843e6d4ffdf09e5089dad0f7cb8d751baf960891c5dca42ec5ade6d000d2e5fd"
+   },
+   {
+    "dataset": "scifact",
+    "id": "hx-scifact-140caa839fa4",
+    "n_tokens": 371,
+    "ids_sha256": "0008e5a002b00cd95c71ed30addb39a9fb826e9a3ab7ae333d006b7905839818",
+    "token_unit_sha256": "36d7ecff3d45633c2edec8e5c2700f34cd400491f1727276f4371f269fdc2b4e"
+   },
+   {
+    "dataset": "contractnli",
+    "id": "hx-contractnli-5e1cf1491282",
+    "n_tokens": 1648,
+    "ids_sha256": "599a99cbcc6094f704379963bc26521cfde788162446f2addca2e95fabcfa7b0",
+    "token_unit_sha256": "db7c0457d8f49c113ec1969ce90c7933dfb2e2ac14369872fdc2f3f09b2e593c"
+   },
+   {
+    "dataset": "contractnli",
+    "id": "hx-contractnli-09d2c8316dbe",
+    "n_tokens": 2151,
+    "ids_sha256": "96f2e1c39f27432dc6efe0d1a566856c1d686374d0d4723523eaeea6ce364482",
+    "token_unit_sha256": "dbc7d6a85915a56a20ee64dae3a4b5e4dcb89c2a51e032e5ccd3cbd394b96600"
+   },
+   {
+    "dataset": "hotpotqa",
+    "id": "hx-hotpotqa-1ceffe3a97e9",
+    "n_tokens": 1765,
+    "ids_sha256": "62d9ccd8a700110b959ffe220d1319309fd251e56f16b6c62930934b959f1756",
+    "token_unit_sha256": "57140a6089eac1fa484645f6e034eea0dfa6137f5f65ca2f5644dcb81e3ac319"
+   },
+   {
+    "dataset": "hotpotqa",
+    "id": "hx-hotpotqa-adb8eaacef67",
+    "n_tokens": 1446,
+    "ids_sha256": "a14f090dae98be0e7f0e3f5ef3397e4107f50eda622cdc41cf9f6ebbdea541c2",
+    "token_unit_sha256": "9f8d85ce61f928eef6197342a5fe144eb5a2fb5dde23461330d128099997f4c4"
+   },
+   {
+    "dataset": "finqa",
+    "id": "hx-finqa-b31ea2bcda10",
+    "n_tokens": 1951,
+    "ids_sha256": "e1e6990700f536fb54cb716de90b3fd20d6a28d2febd5b2a8cc01bc4acac4bdb",
+    "token_unit_sha256": "6b51877eb0cff0b26dfe277d335c5fe9fe431713fed57f1a023ae42b7ea94932"
+   },
+   {
+    "dataset": "finqa",
+    "id": "hx-finqa-ddb556fcecad",
+    "n_tokens": 1487,
+    "ids_sha256": "9fb797e7231d92879fa1286db9c925171c9ae5f4a52e1d7bca03395901f84a6c",
+    "token_unit_sha256": "4f0ff00c27fbf300dcb3dbb4138fb03f3529e0e796c76de52488c2e7ea97bf8e"
+   },
+   {
+    "dataset": "evidence_inference",
+    "id": "hx-evinf-86c3cdca603b",
+    "n_tokens": 4407,
+    "ids_sha256": "90823d9e7da93b9e6a3ea97eb19ed3514ba8c0a37f73fef734c9c3dbb513e5ae",
+    "token_unit_sha256": "63316963fbce4119b59afaee7a297a20be6a18e19a9f2d3f6198a6180b48bddb"
+   },
+   {
+    "dataset": "evidence_inference",
+    "id": "hx-evinf-267859950254",
+    "n_tokens": 1233,
+    "ids_sha256": "575eeafbe77aff7f43e9a756bde49c6485d14a4a757baedea577eb52f6fb26dc",
+    "token_unit_sha256": "c3b915f5b1999b7a813bb66776f4fc0047ac34dbb553886ccfcf55f6e40a56a1"
+   },
+   {
+    "dataset": "conditionalqa",
+    "id": "hx-conditionalqa-85ef28bf2bb2",
+    "n_tokens": 1063,
+    "ids_sha256": "ccc8796fd4f6478161cd09b3112b17deb867835ad718a8522a6d88faadebcfbc",
+    "token_unit_sha256": "6f40abe51c50b61034927bc8f2b735bf8aac4252cf50cacb0978f2ffc45beb6e"
+   },
+   {
+    "dataset": "conditionalqa",
+    "id": "hx-conditionalqa-66e075b4a21d",
+    "n_tokens": 1988,
+    "ids_sha256": "57889b87bf77a6214a9526a22ae8201f6ca21f7fb1fc18d400f090311e14099c",
+    "token_unit_sha256": "1f1139f91a78c851f038f8d54fbc46810874598a308bc291610e9f7afd8c89cc"
+   }
+  ],
+  "qwen3.6-27b": [
+   {
+    "dataset": "multirc",
+    "id": "hx-multirc-54b0b18745ce",
+    "n_tokens": 464,
+    "ids_sha256": "16cfb7d15b0b1ae154a9886cfb6e6a0dbf5aff969537892eafbf69daa5c9b02b",
+    "token_unit_sha256": "6d13b057f40b2ae3a55c124d9a956a3166534a213e78d7798cf5fa6d1b2444ae"
+   },
+   {
+    "dataset": "multirc",
+    "id": "hx-multirc-a18b8ad98123",
+    "n_tokens": 325,
+    "ids_sha256": "acf72b68ddcd6f43cef049720b20435c2d7c81f9d3f4a9b0ea8353096f3f0297",
+    "token_unit_sha256": "24780094b42efcaa2c26e8ada8927269eb3c0592609d72289b803fe246d4bd9b"
+   },
+   {
+    "dataset": "scifact",
+    "id": "hx-scifact-9b1b3cbcfc6e",
+    "n_tokens": 390,
+    "ids_sha256": "7df56ce883ef7175906c2d89b4b1ac8b0794328e8e38e94b00e16fc0f934da49",
+    "token_unit_sha256": "292fdb5c6e9753c8bb3586456849144ebb2343c75a396432798595f0eb12b58f"
+   },
+   {
+    "dataset": "scifact",
+    "id": "hx-scifact-140caa839fa4",
+    "n_tokens": 395,
+    "ids_sha256": "1f95186f275924e190123f99502267727664c738463c7fb26e90ee57962f1306",
+    "token_unit_sha256": "e99b313b976a353b5324f501b7948c569bf60f8e718a6b2fef06c02adeefbdcf"
+   },
+   {
+    "dataset": "contractnli",
+    "id": "hx-contractnli-5e1cf1491282",
+    "n_tokens": 1661,
+    "ids_sha256": "0f5d00632f1414ae5927642a9f1c9718f2ef2fbb72a03dc3ffb4c016d7d2b31c",
+    "token_unit_sha256": "f8d6198252d34d99698b6d77bcd0c0af5e493e4640ce838da51864e8821ded1c"
+   },
+   {
+    "dataset": "contractnli",
+    "id": "hx-contractnli-09d2c8316dbe",
+    "n_tokens": 2202,
+    "ids_sha256": "055123a32f199e6d3670e625311617278c50aab011f6820071f598d9e6eaf80a",
+    "token_unit_sha256": "efa6cdb95ee74241559586b52c241f2172bcbbf7604f3238bff9deeda90b2196"
+   },
+   {
+    "dataset": "hotpotqa",
+    "id": "hx-hotpotqa-1ceffe3a97e9",
+    "n_tokens": 1789,
+    "ids_sha256": "eb29e3e763352bb6a6e9472d448fc80edf7da494f37cd48df7c8e1ad9cbd18fb",
+    "token_unit_sha256": "10aab5362da9ad1f1251fba415d176b34baf685011abb082ffa9a7bd8848b29f"
+   },
+   {
+    "dataset": "hotpotqa",
+    "id": "hx-hotpotqa-adb8eaacef67",
+    "n_tokens": 1448,
+    "ids_sha256": "56fb8458725aa7f9881335659c2b6b708ced2a5aae8e4d48c054ab823342b38a",
+    "token_unit_sha256": "fcd519af779fdfa85c88edcacc6678050f008ee7b4109bbbdb7eb6efd249749b"
+   },
+   {
+    "dataset": "finqa",
+    "id": "hx-finqa-b31ea2bcda10",
+    "n_tokens": 2026,
+    "ids_sha256": "def1121e1e190f3a58cea002a2820467d66798171127cdd322057a73ff208007",
+    "token_unit_sha256": "90556a27d3b69e54f9435e0b9e7e6a10995baa99e680d2fc66cb79ea4166ab39"
+   },
+   {
+    "dataset": "finqa",
+    "id": "hx-finqa-ddb556fcecad",
+    "n_tokens": 1508,
+    "ids_sha256": "0d44aea125140162edd4bfdf06b578a2c6ab22497d58797a09dcdd3dfa3feedc",
+    "token_unit_sha256": "c98366bc3970cad77feee2772c30844a9e97bde4993eb4da04de8009c1e00f5f"
+   },
+   {
+    "dataset": "evidence_inference",
+    "id": "hx-evinf-86c3cdca603b",
+    "n_tokens": 4549,
+    "ids_sha256": "ad4faed273c8ef6ecc4715c15fde2cfd2f75b4e7fc172fa598ab1def0ee53f97",
+    "token_unit_sha256": "ff7822f21660fbeb5cc30ae2183968d13fa3fc83b0334599788a7e1db68ec849"
+   },
+   {
+    "dataset": "evidence_inference",
+    "id": "hx-evinf-267859950254",
+    "n_tokens": 1295,
+    "ids_sha256": "7e84bafeccf868fb29bd36711acc362389c19bb1aaf013e76bb374406be44fe5",
+    "token_unit_sha256": "362d9dbcf3f5cfffa9affe670654ccda7d1c795cb30500358399c936cc7b0896"
+   },
+   {
+    "dataset": "conditionalqa",
+    "id": "hx-conditionalqa-85ef28bf2bb2",
+    "n_tokens": 1016,
+    "ids_sha256": "93b52d5edca390d9577a84e1deb64d551b2d0fd746dac30fd77e99e20aee0d55",
+    "token_unit_sha256": "338abb00ebd5e70e6481b26ed9abf1e22b5912be1d09eff8242e95c07c0a5a3a"
+   },
+   {
+    "dataset": "conditionalqa",
+    "id": "hx-conditionalqa-66e075b4a21d",
+    "n_tokens": 1886,
+    "ids_sha256": "bb61a8fb1fc2e14d0a409c78cd491f9af87a11750ac21038291d391f249e9512",
+    "token_unit_sha256": "0e7227013851f9cc104d3042f9570beae96870ba03014063b6ea5c4a880783bc"
+   }
+  ],
+  "qwen3.5-4b": [
+   {
+    "dataset": "multirc",
+    "id": "hx-multirc-54b0b18745ce",
+    "n_tokens": 464,
+    "ids_sha256": "16cfb7d15b0b1ae154a9886cfb6e6a0dbf5aff969537892eafbf69daa5c9b02b",
+    "token_unit_sha256": "6d13b057f40b2ae3a55c124d9a956a3166534a213e78d7798cf5fa6d1b2444ae"
+   },
+   {
+    "dataset": "multirc",
+    "id": "hx-multirc-a18b8ad98123",
+    "n_tokens": 325,
+    "ids_sha256": "acf72b68ddcd6f43cef049720b20435c2d7c81f9d3f4a9b0ea8353096f3f0297",
+    "token_unit_sha256": "24780094b42efcaa2c26e8ada8927269eb3c0592609d72289b803fe246d4bd9b"
+   },
+   {
+    "dataset": "scifact",
+    "id": "hx-scifact-9b1b3cbcfc6e",
+    "n_tokens": 390,
+    "ids_sha256": "7df56ce883ef7175906c2d89b4b1ac8b0794328e8e38e94b00e16fc0f934da49",
+    "token_unit_sha256": "292fdb5c6e9753c8bb3586456849144ebb2343c75a396432798595f0eb12b58f"
+   },
+   {
+    "dataset": "scifact",
+    "id": "hx-scifact-140caa839fa4",
+    "n_tokens": 395,
+    "ids_sha256": "1f95186f275924e190123f99502267727664c738463c7fb26e90ee57962f1306",
+    "token_unit_sha256": "e99b313b976a353b5324f501b7948c569bf60f8e718a6b2fef06c02adeefbdcf"
+   },
+   {
+    "dataset": "contractnli",
+    "id": "hx-contractnli-5e1cf1491282",
+    "n_tokens": 1661,
+    "ids_sha256": "0f5d00632f1414ae5927642a9f1c9718f2ef2fbb72a03dc3ffb4c016d7d2b31c",
+    "token_unit_sha256": "f8d6198252d34d99698b6d77bcd0c0af5e493e4640ce838da51864e8821ded1c"
+   },
+   {
+    "dataset": "contractnli",
+    "id": "hx-contractnli-09d2c8316dbe",
+    "n_tokens": 2202,
+    "ids_sha256": "055123a32f199e6d3670e625311617278c50aab011f6820071f598d9e6eaf80a",
+    "token_unit_sha256": "efa6cdb95ee74241559586b52c241f2172bcbbf7604f3238bff9deeda90b2196"
+   },
+   {
+    "dataset": "hotpotqa",
+    "id": "hx-hotpotqa-1ceffe3a97e9",
+    "n_tokens": 1789,
+    "ids_sha256": "eb29e3e763352bb6a6e9472d448fc80edf7da494f37cd48df7c8e1ad9cbd18fb",
+    "token_unit_sha256": "10aab5362da9ad1f1251fba415d176b34baf685011abb082ffa9a7bd8848b29f"
+   },
+   {
+    "dataset": "hotpotqa",
+    "id": "hx-hotpotqa-adb8eaacef67",
+    "n_tokens": 1448,
+    "ids_sha256": "56fb8458725aa7f9881335659c2b6b708ced2a5aae8e4d48c054ab823342b38a",
+    "token_unit_sha256": "fcd519af779fdfa85c88edcacc6678050f008ee7b4109bbbdb7eb6efd249749b"
+   },
+   {
+    "dataset": "finqa",
+    "id": "hx-finqa-b31ea2bcda10",
+    "n_tokens": 2026,
+    "ids_sha256": "def1121e1e190f3a58cea002a2820467d66798171127cdd322057a73ff208007",
+    "token_unit_sha256": "90556a27d3b69e54f9435e0b9e7e6a10995baa99e680d2fc66cb79ea4166ab39"
+   },
+   {
+    "dataset": "finqa",
+    "id": "hx-finqa-ddb556fcecad",
+    "n_tokens": 1508,
+    "ids_sha256": "0d44aea125140162edd4bfdf06b578a2c6ab22497d58797a09dcdd3dfa3feedc",
+    "token_unit_sha256": "c98366bc3970cad77feee2772c30844a9e97bde4993eb4da04de8009c1e00f5f"
+   },
+   {
+    "dataset": "evidence_inference",
+    "id": "hx-evinf-86c3cdca603b",
+    "n_tokens": 4549,
+    "ids_sha256": "ad4faed273c8ef6ecc4715c15fde2cfd2f75b4e7fc172fa598ab1def0ee53f97",
+    "token_unit_sha256": "ff7822f21660fbeb5cc30ae2183968d13fa3fc83b0334599788a7e1db68ec849"
+   },
+   {
+    "dataset": "evidence_inference",
+    "id": "hx-evinf-267859950254",
+    "n_tokens": 1295,
+    "ids_sha256": "7e84bafeccf868fb29bd36711acc362389c19bb1aaf013e76bb374406be44fe5",
+    "token_unit_sha256": "362d9dbcf3f5cfffa9affe670654ccda7d1c795cb30500358399c936cc7b0896"
+   },
+   {
+    "dataset": "conditionalqa",
+    "id": "hx-conditionalqa-85ef28bf2bb2",
+    "n_tokens": 1016,
+    "ids_sha256": "93b52d5edca390d9577a84e1deb64d551b2d0fd746dac30fd77e99e20aee0d55",
+    "token_unit_sha256": "338abb00ebd5e70e6481b26ed9abf1e22b5912be1d09eff8242e95c07c0a5a3a"
+   },
+   {
+    "dataset": "conditionalqa",
+    "id": "hx-conditionalqa-66e075b4a21d",
+    "n_tokens": 1886,
+    "ids_sha256": "bb61a8fb1fc2e14d0a409c78cd491f9af87a11750ac21038291d391f249e9512",
+    "token_unit_sha256": "0e7227013851f9cc104d3042f9570beae96870ba03014063b6ea5c4a880783bc"
+   }
+  ]
+ }
+}

@@ -1,0 +1,18 @@
+"""The metric path without a GPU: stored per-question records of qwen3.5-4b on SciFact (ids, marks, decisions and the
+three methods' unit scores from the reference setup) must give the expected cells, through reproduce_table.compare."""
+import importlib.util
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location("reproduce_table", ROOT / "scripts" / "reproduce_table.py")
+reproduce_table = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(reproduce_table)
+
+
+def test_stored_records_reproduce_the_expected_cells():
+    records = [json.loads(line) for line in (ROOT / "tests" / "fixtures" / "records_qwen3.5-4b_scifact.jsonl")
+               .read_text().splitlines()]
+    expected = json.loads((ROOT / "expected" / "qwen3.5-4b.json").read_text())
+    rows = [r for r in reproduce_table.compare({"scifact": records}, expected, 0.001) if r["dataset"] == "scifact"]
+    assert len(rows) == 10 and all(r["pass"] for r in rows), [r for r in rows if not r["pass"]]

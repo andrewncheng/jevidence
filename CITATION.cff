@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the paper below."
+title: "Jevidence"
+version: 1.0.0
+type: software
+license: MIT
+authors:
+  - name: "Anonymous"
+preferred-citation:
+  type: article
+  title: "Fast evidence localization for System One models"
+  authors:
+    - name: "Anonymous"
+  year: 2026

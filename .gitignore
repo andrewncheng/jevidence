@@ -1,0 +1,14 @@
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.venv/
+build/
+dist/
+results/
+data/*.jsonl
+data/*.tar.gz
+data/fallback/
+data/texts/
+data/originals/
+data/SHA256SUMS
+data/FALLBACK.md
