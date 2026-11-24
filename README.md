@@ -89,8 +89,6 @@ decision: true [0.999 0.001]
 | `result.scores` | one evidence score per unit; higher means more likely evidence |
 | `result.top(k)` | the indices of the `k` highest-scoring units |
 
-A question can have 2 to 16 options. The cap of 16 comes from the Jeff 1.1 models ([Models](#models)).
-
 Scores are comparable within one question only. To supply your own units, pass them as a list of strings in
 context order: `jev(question, options, units=[...])`.
 
