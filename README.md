@@ -88,7 +88,8 @@ decision: true [0.999 0.001]
 | `result.top(k)` | the indices of the `k` highest-scoring units |
 
 A question can have 2 to 16 options; they are shown to the model as letters A to P, and more than 16 raises an
-error. Scores are comparable within one question only. To supply your own units, pass them as a list of strings in
+error. (The limit comes from the paper's decision-tuned models, whose decision head has 16 outputs by default; the
+prompt format keeps it.) Scores are comparable within one question only. To supply your own units, pass them as a list of strings in
 context order: `jev(question, options, units=[...])`.
 
 **Models**
