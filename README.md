@@ -14,6 +14,7 @@
 <p align="center"><b>
   <a href="#installation">Installation</a> ·
   <a href="#quick-start">Quick start</a> ·
+  <a href="#models-and-data">Models and data</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#reproduce-the-paper">Reproduce the paper</a> ·
   <a href="#citation">Citation</a>
@@ -91,6 +92,20 @@ Four models are supported:
 | `gemma4-12b` | [google/gemma-4-12B-it](https://huggingface.co/google/gemma-4-12B-it) | 24 GB |
 | `qwen3.6-27b` | [Qwen/Qwen3.6-27B](https://huggingface.co/Qwen/Qwen3.6-27B) | 53 GB |
 | `gemma4-31b` | [google/gemma-4-31B-it](https://huggingface.co/google/gemma-4-31B-it) | 60 GB |
+
+## Models and data
+
+Everything the paper uses is hosted on Hugging Face.
+
+<!-- TODO(link): replace each red LINK MISSING badge below with the Hugging Face link. Search this file for "TODO(link)". -->
+
+| What | Contents | Link |
+|---|---|---|
+| **Training data** | 44,747 training and 2,320 development questions, with each model's leave-one-out scores; used to fit the probes | <img alt="LINK MISSING" src="https://img.shields.io/badge/LINK%20MISSING-add%20before%20release-red"> <!-- TODO(link): training data --> |
+| **Evaluation data** | the seven evaluation datasets, 3,279 questions with human-marked evidence | <img alt="LINK MISSING" src="https://img.shields.io/badge/LINK%20MISSING-add%20before%20release-red"> <!-- TODO(link): evaluation data --> |
+| **Decision-tuned models** | the models of the paper that are tuned to answer decision questions | <img alt="LINK MISSING" src="https://img.shields.io/badge/LINK%20MISSING-add%20before%20release-red"> <!-- TODO(link): decision-tuned models --> |
+
+The four open models in the table above are downloaded from their own Hugging Face pages on first use.
 
 ## How it works
 
@@ -174,8 +189,8 @@ Hit@1 is how often, in percent, the top-ranked unit is one that human annotators
 for all questions on one NVIDIA H200. Adding `--loo` to step 2 also runs leave-one-out, which is what takes hours.
 In the paper, these numbers are in Figure 3 and Appendix B.2.
 
-> **Data.** The data bundle is not hosted yet, so step 1 stops with a message for now. The format of the files is
-> described in [`data/README.md`](data/README.md).
+> **Data.** Step 1 downloads the evaluation data listed under [Models and data](#models-and-data). Until that link
+> is in place, it stops with a message. The format of the files is described in [`data/README.md`](data/README.md).
 
 <details>
 <summary><b>Will I get exactly the same numbers?</b></summary>
@@ -215,9 +230,10 @@ For each of the seven datasets and for all questions together:
 <summary><b>What is not in this repository?</b></summary>
 <br>
 
-- **The data used to fit the probes.** It is not public. [`scripts/fit_probe.py`](scripts/fit_probe.py) fits a probe
-  on your own questions with the same recipe.
-- **The decision-tuned models of the paper.** Only the four open models above are covered.
+- **Probes for the decision-tuned models.** The models themselves are on Hugging Face (see
+  [Models and data](#models-and-data)); this repository ships probes for the four open models only.
+- **A one-command refit of the released probes.** [`scripts/fit_probe.py`](scripts/fit_probe.py) fits a probe on
+  your own questions with the same recipe; fitting from the published training data is not wired in yet.
 - **The other attribution baselines, the figures and the latency study.**
 
 </details>
