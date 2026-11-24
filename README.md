@@ -165,8 +165,8 @@ python -m jevidence.data data --download
 
 This downloads the seven evaluation datasets (3,279 questions) into `data/` and checks every file.
 
-> **Not available yet.** The evaluation data is not hosted yet, so this command currently stops with an error. It
-> will work once the link under [Data](#data) is added.
+> **Not available yet.** The evaluation data is in a private repository for now (see [Data](#data)), so this command
+> currently stops with an error. It will work once the data is public.
 
 **Step 2. Score every question.**
 
@@ -294,12 +294,10 @@ The prompt format and the cap of 16 options come from the Jeff 1.1 models, whose
 
 ## Data
 
-<!-- TODO(link): replace each red LINK MISSING badge below with the Hugging Face link. Search this file for "TODO(link)". -->
-
 | Dataset | Contents | Hugging Face |
 |---|---|---|
-| **Evaluation data** | the seven evaluation datasets: 3,279 questions with human-marked evidence | <img alt="LINK MISSING" src="https://img.shields.io/badge/LINK%20MISSING-add%20before%20release-red"> <!-- TODO(link): evaluation data --> |
-| **Training data** | 44,747 training and 2,320 development questions with each model's leave-one-out scores, used to fit the probes | <img alt="LINK MISSING" src="https://img.shields.io/badge/LINK%20MISSING-add%20before%20release-red"> <!-- TODO(link): training data --> |
+| **Evaluation data** | the seven evaluation datasets: 3,279 questions with human-marked evidence | [andrewcheng12/jevidence-eval](https://huggingface.co/datasets/andrewcheng12/jevidence-eval) (private for now) |
+| **Training data** | 44,747 training and 2,320 development questions with each model's leave-one-out scores, used to fit the probes | [andrewcheng12/jevidence-training](https://huggingface.co/datasets/andrewcheng12/jevidence-training) (private and empty for now) <!-- TODO(data): upload the training data --> |
 
 The format of the evaluation files is described in [`data/README.md`](data/README.md).
 
