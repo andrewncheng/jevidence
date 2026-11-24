@@ -142,6 +142,13 @@ python scripts/reproduce_table.py --model qwen3.5-4b    # 3. compare with the pa
 
 Step 3 prints pass or fail for every number. These are the numbers you should get:
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/results-dark.svg">
+    <img src="assets/results.svg" width="92%" alt="Hit@1 of Jevidence and leave-one-out on the four models, with run times; the same numbers are in the table below">
+  </picture>
+</p>
+
 | Model | Jevidence Hit@1 | Leave-one-out Hit@1 | Run time | Run time with `--loo` |
 |---|---:|---:|---:|---:|
 | `qwen3.5-4b` | **73.8** | 66.3 | 7 min | 4.6 h |
