@@ -194,9 +194,7 @@ Times are on one NVIDIA H200, without model loading: 0.1 to 0.3 seconds per ques
 python scripts/reproduce_table.py --model qwen3.5-4b
 ```
 
-This prints a table of 32 rows: four numbers for each of the seven datasets and for all questions together. The
-four numbers are Jevidence's Hit@1, Recall@5 and AUROC, and the model's decision accuracy. Each row shows your value,
-the paper's value and their difference, and passes if the difference is at most 1.0 percentage point.
+This prints a table of 32 rows to compare your outputs against the paper's outputs.
 
 ```text
 qwen3.5-4b: your run against the paper, in percent. A row passes if the two values differ by at most 1.0 points.
