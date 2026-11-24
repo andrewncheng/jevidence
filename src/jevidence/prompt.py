@@ -28,7 +28,7 @@ class Option(NamedTuple):
 
 def as_option(option) -> Option:
     """An Option from an Option, a (key, text) pair, or a {"key": ..., "text": ...} dict (the data-file format)."""
-    if isinstance(option, dict):
+    if isinstance(option, dict) and {"key", "text"} <= option.keys():
         return Option(option["key"], option["text"])
     if isinstance(option, (tuple, list)) and len(option) == 2:
         return Option(*option)

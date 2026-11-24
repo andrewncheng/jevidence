@@ -112,8 +112,8 @@ each of the four models):
 - leave-one-out drops: equal to 1e-15 (all questions for `qwen3.5-4b`, the first 10 per dataset for the others);
 - `reproduce_table.py`: every cell passes, largest difference below 0.0001 points.
 
-On an A100 `qwen3.5-4b` also passed every cell, with a few changed decisions and top-ranked units (README, "Numerical
-tolerance").
+On an A100 `qwen3.5-4b` also passed every cell and `gemma4-12b` passed 54 of 56 (the two misses are the training-free
+sum), with a few changed decisions and top-ranked units (README, "Hardware and numerical tolerance").
 
 ## Adding a model
 

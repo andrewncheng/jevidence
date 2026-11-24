@@ -31,6 +31,8 @@ def test_options_as_dicts_pairs_or_options_give_the_same_prompt():
     assert render(tok, "Q?", as_dicts, "Doc.") == render(tok, "Q?", as_pairs, "Doc.") == render(tok, "Q?", OPTIONS, "Doc.")
     with pytest.raises(TypeError):
         render(tok, "Q?", ["true: yes", "false: no"], "Doc.")
+    with pytest.raises(TypeError):
+        render(tok, "Q?", [{"key": "true"}, {"key": "false"}], "Doc.")
 
 
 def test_deleting_every_unit_leaves_the_empty_marker():
