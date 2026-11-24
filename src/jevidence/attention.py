@@ -16,10 +16,11 @@ of each unit. On exit the original function goes back into the table.
 
 transformers internals relied on (checked with transformers 5.17): the function registered as "sdpa"
 in `AttentionInterface` and its call signature (module, query [1, H, T, d], key [1, H_kv, T, d],
-value, attention_mask, scaling=...); `module.layer_idx` and `module.scaling`; masks that are None
-(causal) or [1, 1, T, T] (boolean or additive); `config.get_text_config()` with `layer_types` and
-`num_attention_heads`. Swapping the registered function is process-wide, so `UnitAttention` is not
-thread-safe: one capture at a time per process.
+value, attention_mask, scaling=...); `module.layer_idx`, `module.scaling` and `module.is_causal`;
+masks that are None (causal, or no mask at all in a layer whose is_causal is False: the
+bidirectional layers of jeff.py) or [1, 1, T, T] (boolean or additive); `config.get_text_config()`
+with `layer_types` and `num_attention_heads`. Swapping the registered function is process-wide, so
+`UnitAttention` is not thread-safe: one capture at a time per process.
 """
 from __future__ import annotations
 
@@ -68,7 +69,10 @@ class UnitAttention:
             if module.layer_idx in self.layers:
                 scaling = kwargs.get("scaling")
                 scaling = module.scaling if scaling is None else scaling
-                unit_attention = self._unit_attention(query, key, attention_mask, scaling)
+                # As in SDPA: the call's is_causal, else the layer's.
+                causal = kwargs.get("is_causal")
+                causal = getattr(module, "is_causal", True) if causal is None else causal
+                unit_attention = self._unit_attention(query, key, attention_mask, scaling, causal)
                 self.blocks[module.layer_idx] = unit_attention
             return out
 
@@ -79,7 +83,8 @@ class UnitAttention:
         AttentionInterface.register("sdpa", self.sdpa)
 
     @torch.no_grad()
-    def _unit_attention(self, query, key, attention_mask, scaling: float) -> torch.Tensor:
+    def _unit_attention(self, query, key, attention_mask, scaling: float,
+                        causal: bool = True) -> torch.Tensor:
         """Recompute the captured softmax rows in float32 and sum them over each unit: [H, P, m]."""
         assert query.shape[0] == 1, "batch size 1 only"
         rows = torch.tensor(self.positions, device=query.device)
@@ -88,11 +93,12 @@ class UnitAttention:
         group_size = query.shape[1] // key.shape[1]
         k = key.repeat_interleave(group_size, dim=1)[0].float()  # [H, T, d]
         logits = torch.einsum("hpd,htd->hpt", q, k) * scaling
-        if attention_mask is None:
+        # Without a mask, a non-causal layer (jeff.py) lets every query see every key.
+        if attention_mask is None and causal:
             # SDPA's causal path: a query sees the keys up to its own position.
             later = torch.arange(k.shape[1], device=q.device)[None, :] > rows[:, None]
             logits = logits.masked_fill(later[None], float("-inf"))
-        else:
+        elif attention_mask is not None:
             assert attention_mask.dim() == 4, tuple(attention_mask.shape)
             assert attention_mask.shape[:2] == (1, 1), tuple(attention_mask.shape)
             mask = attention_mask[0, 0, rows]  # [P, T]

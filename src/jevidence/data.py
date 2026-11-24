@@ -24,14 +24,15 @@ import hashlib
 import json
 import sys
 import tarfile
-import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 
 from .prompt import Option
 
-# PLACEHOLDER: the address of the data bundle (jevidence-data-v1.tar.gz), set once it is hosted.
-DATA_URL = "https://PLACEHOLDER.invalid/jevidence-data-v1.tar.gz"
+# Where the data bundle is hosted: a Hugging Face dataset, pinned to one revision.
+DATA_REPO = "andrewcheng12/jevidence-eval"
+DATA_REVISION = "f57fc65f647ae059520a73e175e510d697168d38"
+DATA_FILE = "jevidence-data-v1.tar.gz"
 DATASETS = ("multirc", "scifact", "contractnli", "hotpotqa", "finqa", "evidence_inference",
             "conditionalqa")
 # Questions per dataset, 3,279 in all.
@@ -162,14 +163,15 @@ def read(path: str | Path) -> list[Question]:
 
 
 def download(data_dir: str | Path) -> None:
-    """Download the data bundle and unpack it into `data_dir`."""
-    if "PLACEHOLDER" in DATA_URL:
-        raise RuntimeError(
-            "the data is not hosted yet (DATA_URL in jevidence/data.py is a placeholder)")
+    """Download the data bundle from Hugging Face and unpack it into `data_dir`.
+
+    While the dataset is private this needs a Hugging Face login with access (`hf auth login`).
+    """
+    from huggingface_hub import hf_hub_download
+
     root = Path(data_dir)
     root.mkdir(parents=True, exist_ok=True)
-    archive = root / Path(DATA_URL).name
-    urllib.request.urlretrieve(DATA_URL, archive)
+    archive = hf_hub_download(DATA_REPO, DATA_FILE, repo_type="dataset", revision=DATA_REVISION)
     with tarfile.open(archive) as tar:
         tar.extractall(root, filter="data")
 
@@ -179,13 +181,18 @@ def main() -> int:
                    "exit code 1 if any is missing or differs from the release.")
     ap = argparse.ArgumentParser(prog="python -m jevidence.data", description=description)
     ap.add_argument("data_dir", nargs="?", default="data")
-    ap.add_argument("--download", action="store_true", help=f"first download and unpack {DATA_URL}")
+    ap.add_argument("--download", action="store_true",
+                    help=f"first download and unpack the Hugging Face dataset {DATA_REPO}")
     args = ap.parse_args()
     if args.download:
         try:
             download(args.data_dir)
-        except (RuntimeError, OSError, tarfile.TarError) as error:
-            print(f"download failed: {error}; see data/README.md for the manual steps",
+        except Exception as error:
+            # One line, whatever went wrong (no access, no network, a damaged archive).
+            text = str(error).strip()
+            reason = text.splitlines()[0] if text else type(error).__name__
+            print(f"download failed: {reason}; the dataset {DATA_REPO} is private for now, so run "
+                  "`hf auth login` with an account that has access (see data/README.md)",
                   file=sys.stderr)
             return 1
     failed = []

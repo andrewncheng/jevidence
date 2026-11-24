@@ -5,18 +5,21 @@ least one sentence of the context as evidence. This is what the paper evaluates 
 
 ## Get the data
 
-The data comes as one file, `jevidence-data-v1.tar.gz`, separate from this repository. From the repository root:
+The data is hosted on Hugging Face as the dataset
+[andrewcheng12/jevidence-eval](https://huggingface.co/datasets/andrewcheng12/jevidence-eval). From the repository
+root:
 
 ```bash
 python -m jevidence.data data --download     # download, unpack into data/, check every file
 python -m jevidence.data data                # check the files again at any time
 ```
 
-The bundle is not hosted yet: until its address is set (`DATA_URL` in `src/jevidence/data.py`), the first command
-stops with a message. With the address, the manual route is:
+The dataset is private for now. Until it is public, the download needs an account with access to it: run
+`hf auth login` once before the first command. The manual route does the same thing:
 
 ```bash
-curl -L -o data/jevidence-data-v1.tar.gz <DATA_URL> && tar -xzf data/jevidence-data-v1.tar.gz -C data
+hf download andrewcheng12/jevidence-eval jevidence-data-v1.tar.gz --repo-type dataset --local-dir data
+tar -xzf data/jevidence-data-v1.tar.gz -C data
 ```
 
 The bundle unpacks into this folder: one `<dataset>.jsonl` file per dataset (or its fallback form, see the end of

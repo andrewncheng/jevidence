@@ -1,0 +1,160 @@
+{
+ "model": "jeff-1.1-qwen-27b",
+ "population": "the 3,279 questions with at least one evidence mark",
+ "units": "percent",
+ "tolerance_pp": 1.0,
+ "metrics": {
+  "jevidence": {
+   "multirc": {
+    "hit@1": 82.4415,
+    "recall@5": 81.1873,
+    "auroc": 85.1626
+   },
+   "scifact": {
+    "hit@1": 84.1808,
+    "recall@5": 93.6017,
+    "auroc": 90.2806
+   },
+   "contractnli": {
+    "hit@1": 86.8932,
+    "recall@5": 82.7994,
+    "auroc": 93.7774
+   },
+   "hotpotqa": {
+    "hit@1": 88.2943,
+    "recall@5": 74.7874,
+    "auroc": 89.2095
+   },
+   "finqa": {
+    "hit@1": 69.3285,
+    "recall@5": 63.0082,
+    "auroc": 67.8155
+   },
+   "evidence_inference": {
+    "hit@1": 94.8767,
+    "recall@5": 88.796,
+    "auroc": 96.2821
+   },
+   "conditionalqa": {
+    "hit@1": 92.3596,
+    "recall@5": 68.1824,
+    "auroc": 87.7073
+   },
+   "all": {
+    "hit@1": 85.1174,
+    "recall@5": 77.8648,
+    "auroc": 86.2119
+   }
+  },
+  "training_free_sum": {
+   "multirc": {
+    "hit@1": 24.5819,
+    "recall@5": 42.2241,
+    "auroc": 53.5804
+   },
+   "scifact": {
+    "hit@1": 8.7571,
+    "recall@5": 63.3475,
+    "auroc": 53.1958
+   },
+   "contractnli": {
+    "hit@1": 2.4272,
+    "recall@5": 14.4013,
+    "auroc": 63.1549
+   },
+   "hotpotqa": {
+    "hit@1": 15.2174,
+    "recall@5": 25.2329,
+    "auroc": 69.1056
+   },
+   "finqa": {
+    "hit@1": 8.167,
+    "recall@5": 33.5738,
+    "auroc": 67.6251
+   },
+   "evidence_inference": {
+    "hit@1": 9.6774,
+    "recall@5": 21.0251,
+    "auroc": 68.4109
+   },
+   "conditionalqa": {
+    "hit@1": 9.4382,
+    "recall@5": 13.6852,
+    "auroc": 60.798
+   },
+   "all": {
+    "hit@1": 12.5648,
+    "recall@5": 30.9241,
+    "auroc": 62.6949
+   }
+  },
+  "leave_one_out": {
+   "multirc": {
+    "hit@1": 78.2609,
+    "recall@5": 69.607,
+    "auroc": 73.7756
+   },
+   "scifact": {
+    "hit@1": 64.1243,
+    "recall@5": 75.532,
+    "auroc": 72.0495
+   },
+   "contractnli": {
+    "hit@1": 82.5243,
+    "recall@5": 69.4417,
+    "auroc": 77.2014
+   },
+   "hotpotqa": {
+    "hit@1": 86.2876,
+    "recall@5": 74.0643,
+    "auroc": 83.5685
+   },
+   "finqa": {
+    "hit@1": 90.9256,
+    "recall@5": 88.8113,
+    "auroc": 92.3195
+   },
+   "evidence_inference": {
+    "hit@1": 73.814,
+    "recall@5": 64.1014,
+    "auroc": 76.2283
+   },
+   "conditionalqa": {
+    "hit@1": 82.2472,
+    "recall@5": 53.2554,
+    "auroc": 70.5758
+   },
+   "all": {
+    "hit@1": 80.4209,
+    "recall@5": 71.1723,
+    "auroc": 78.6665
+   }
+  },
+  "decision_accuracy": {
+   "multirc": {
+    "accuracy": 92.9766
+   },
+   "scifact": {
+    "accuracy": 87.5706
+   },
+   "contractnli": {
+    "accuracy": 84.9515
+   },
+   "hotpotqa": {
+    "accuracy": 97.8261
+   },
+   "finqa": {
+    "accuracy": 98.5481
+   },
+   "evidence_inference": {
+    "accuracy": 94.4972
+   },
+   "conditionalqa": {
+    "accuracy": 94.8315
+   },
+   "all": {
+    "accuracy": 94.2056
+   }
+  }
+ }
+}

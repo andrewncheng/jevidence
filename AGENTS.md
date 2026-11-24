@@ -11,6 +11,7 @@ Read `README.md` first. This file is the map, the commands, the costs and the ru
 | 2 | `prompt.py` | the two chat messages, the rendered prompt, and the unit of every prompt token | App. A.5, Eq. 2 |
 | 3 | `attention.py` | the global-attention layers and heads; A_t[j, h] captured during the forward pass | Eq. 2 |
 | 4 | `model.py` | `DecisionModel`: loads the pinned model; one pass gives the decision and A_t; leave-one-out | Sec. 2, Eq. 1 |
+| - | `jeff.py` | the Jeff 1.1 models: decision head and bidirectional attention (see "Jeff 1.1 models") | |
 | 5 | `probe.py` | B(x) = [A_T, mean of A_{T-1..T-K}], score = theta^T b_j; the training-free sum; probe files | Eq. 3, A.1-A.2 |
 | 6 | `pipeline.py` | `Jevidence`: steps 1-5 for one question (`DecisionModel` + `Probe`) | Sec. 2 |
 | - | `metrics.py` | marked units, Hit@k, Recall@k, AUROC, bootstrap intervals over contexts, per-record summaries | Sec. 3 |
@@ -28,8 +29,8 @@ Read `README.md` first. This file is the map, the commands, the costs and the ru
 pip install --extra-index-url https://download.pytorch.org/whl/cu130 -e ".[test]"
 python -m pytest                                          # CPU, under a minute; data/tokenizer tests skip if absent
 JEVIDENCE_DATA=data JEVIDENCE_DOWNLOAD=1 python -m pytest # also: released units, overlap rule, reference token ids
-python -m jevidence.data data --download                  # get and verify the data bundle; refused (exit 1) until
-                                                          # DATA_URL in data.py is set; manual steps: data/README.md
+python -m jevidence.data data --download                  # get and verify the data bundle from Hugging Face; the
+                                                          # dataset is private for now (needs `hf auth login`)
 python -m jevidence.data data                             # verify the evaluation files (exit 1 on mismatch)
 python data/fetch_multirc.py data                         # only if MultiRC came in the fallback form (data/README.md)
 python scripts/evaluate.py --model qwen3.5-4b --dataset multirc --limit 5      # GPU smoke test, ~1 min
@@ -115,6 +116,24 @@ each of the four base LLMs):
 
 On an A100, `qwen3.5-4b` passed every cell and `gemma4-12b` passed every Jevidence and accuracy cell. With
 `--baselines`, `gemma4-12b` missed two training-free-sum cells by 1.0 and 1.1 points (README, "Results by GPU").
+
+## Jeff 1.1 models
+
+`jeff.py` holds everything specific to the four Jeff 1.1 models. A model whose repository (or `--model-path`) has
+`jeff_config.json` is a Jeff model: `DecisionModel.load` then reads `head_config.json` and `head.safetensors`, and
+`model.py` calls `jeff.setup` instead of building the letter readout. The prompt and the token-to-unit map are the
+base LLMs' (identical token ids on all 3,279 questions).
+
+- **Decision**: the decision head of the Jeff serving code (`jeff/head.py`, github.com/j-geuter/Jeff v1.3.0), in
+  float32 on the final hidden state (bfloat16, then float32): `c tanh(W0 h / c) + A (h - mu) / sigma + b`; option i
+  reads slot i; the abstain unit and the unused slots are ignored; p is a float64 softmax over the question's slots.
+- **Bidirectional attention** (`"bidirectional": "full"`: Medium, Qwen-27B, Qwen-4B; Large is causal): as
+  `jeff/bidir.py`, the full-attention layers get `is_causal = False` and no mask, every pass gets one mask per layer
+  type, and `attention.py` then recomputes their softmax rows over all keys (no causal mask).
+- Do not change: the head arithmetic and its order, the bfloat16 rounding of h, the masks, or the `is_causal`
+  handling in `attention.py`. The base LLMs never enter `jeff.py`: their probes, readout and capture are unchanged.
+- The four Jeff probes keep `"runnable": false` until their GPU parity run passes; to run one before that, build
+  it directly: `Jevidence(Probe.load(name), DecisionModel.load(probe.hf_id, probe.revision))`.
 
 ## Adding a model
 

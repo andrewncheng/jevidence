@@ -44,7 +44,7 @@ pip install -e ".[test]"                                                       #
 python -m pytest                                                               # checks the install: under a minute, no GPU
 ```
 
-The last command should end with `59 passed, 7 skipped`. The 7 skipped tests need the evaluation data
+The last command should end with `64 passed, 7 skipped`. The 7 skipped tests need the evaluation data
 ([Reproduce the paper](#reproduce-the-paper), step 1).
 
 ## Quick start
@@ -165,8 +165,8 @@ python -m jevidence.data data --download
 
 This downloads the seven evaluation datasets (3,279 questions) into `data/` and checks every file.
 
-> **Not available yet.** The evaluation data is in a private repository for now (see [Data](#data)), so this command
-> currently stops with an error. It will work once the data is public.
+> **Private for now.** The evaluation data is in a private Hugging Face dataset (see [Data](#data)). Until it is
+> public, this command needs a Hugging Face login with access to it: run `hf auth login` once first.
 
 **Step 2. Score every question.**
 

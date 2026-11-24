@@ -83,8 +83,13 @@ def test_command_line_help(capsys, monkeypatch):
     assert stop.value.code == 0 and "--download" in capsys.readouterr().out
 
 
-def test_download_is_refused_while_the_address_is_a_placeholder(capsys, monkeypatch, tmp_path):
+def test_a_failed_download_prints_one_line(capsys, monkeypatch, tmp_path):
+    def no_access(*args, **kwargs):
+        raise OSError("401 Client Error\nRepository Not Found")
+
+    monkeypatch.setattr("huggingface_hub.hf_hub_download", no_access)
     monkeypatch.setattr("sys.argv", ["python -m jevidence.data", str(tmp_path), "--download"])
     assert data.main() == 1
     err = capsys.readouterr().err
-    assert err.count("\n") == 1 and "not hosted yet" in err and "Traceback" not in err
+    assert err.count("\n") == 1 and "download failed: 401 Client Error" in err
+    assert "hf auth login" in err and "Traceback" not in err

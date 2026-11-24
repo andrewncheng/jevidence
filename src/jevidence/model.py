@@ -7,7 +7,7 @@ The decision is read from the next-token distribution at T, restricted to the op
 letter L has up to two single-token forms, "L" and " L". Their logits are computed in float32 from
 the final hidden state (with the model's final logit soft-capping, if any). A softmax runs over the
 forms of the question's letters, and p(option) is the summed probability of its letter's forms. No
-token is generated.
+token is generated. A Jeff 1.1 model decides with its own decision head instead (jeff.py).
 
 transformers internals relied on, besides those listed in attention.py: `model.model(...)` returning
 the final, normalized hidden states as `last_hidden_state`; `get_output_embeddings()`;
@@ -21,6 +21,7 @@ import numpy as np
 import torch
 import transformers
 
+from . import jeff
 from .attention import UnitAttention, global_heads
 from .prompt import LETTERS, Option, context_without, encode, render
 
@@ -99,18 +100,28 @@ class Pass:
 
 
 class DecisionModel:
-    """A frozen decision model with its tokenizer; nothing here changes its weights."""
+    """A frozen decision model with its tokenizer; nothing here changes its weights.
 
-    def __init__(self, model, tokenizer):
+    `jeff_folder` holds a Jeff 1.1 model's own files (jeff.py): its decision head then replaces the
+    letter readout, and a bidirectional model gets its attention masks in every pass.
+    """
+
+    def __init__(self, model, tokenizer, jeff_folder=None):
         self.model, self.tokenizer = model, tokenizer
         self.layers, self.heads = global_heads(model.config)
-        self.readout = OptionReadout(model, tokenizer)
+        if jeff_folder is None:
+            self.readout, self.masks = OptionReadout(model, tokenizer), None
+        else:
+            self.readout, self.masks = jeff.setup(model, jeff_folder)
 
     @classmethod
     def load(cls, hf_id: str, revision: str, device: str = "cuda",
              path: str | None = None) -> "DecisionModel":
-        """Load the model and tokenizer at `revision` (see the function `load`)."""
-        return cls(*load(hf_id, revision, device, path))
+        """Load the model and tokenizer at `revision` (see the function `load`).
+
+        A model whose repository has jeff_config.json is a Jeff 1.1 model (jeff.py).
+        """
+        return cls(*load(hf_id, revision, device, path), jeff.folder(hf_id, revision, path))
 
     @torch.inference_mode()
     def run(self, question: str, options: list[Option], units: list[str], positions: int) -> Pass:
@@ -142,5 +153,8 @@ class DecisionModel:
     def _final_hidden(self, ids: list[int]) -> torch.Tensor:
         """Run the model without its output layer and return the final hidden state at T."""
         input_ids = torch.tensor([ids], device=self.readout.rows.device)
-        out = self.model.model(input_ids=input_ids, use_cache=False, return_dict=True)
+        # A bidirectional Jeff model gets its masks (jeff.py); other models build their own.
+        masks = None if self.masks is None else self.masks(input_ids)
+        out = self.model.model(input_ids=input_ids, attention_mask=masks, use_cache=False,
+                               return_dict=True)
         return out.last_hidden_state[0, -1]
