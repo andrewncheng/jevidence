@@ -37,8 +37,16 @@ You need Linux, Python 3.12, and an NVIDIA GPU with a driver that supports CUDA 
 git clone <this repository> jevidence && cd jevidence
 python3.12 -m venv .venv && source .venv/bin/activate
 pip install --extra-index-url https://download.pytorch.org/whl/cu130 -e ".[test]"
-python -m pytest        # optional: CPU tests, under a minute
 ```
+
+To check that the install works, run the tests. They take under a minute, need no GPU and download nothing.
+
+```bash
+python -m pytest
+```
+
+You should see a line like `38 passed, 7 skipped`. The skipped tests need the evaluation data and run once it is in
+`data/`.
 
 ## Quick start
 
