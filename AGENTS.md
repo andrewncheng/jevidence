@@ -34,7 +34,8 @@ python -m jevidence.data data                             # verify the evaluatio
 python data/fetch_multirc.py data                         # only if MultiRC came in the fallback form (data/README.md)
 python scripts/evaluate.py --model qwen3.5-4b --dataset multirc --limit 5      # GPU smoke test, ~1 min
 python scripts/evaluate.py --model qwen3.5-4b                                  # all datasets
-python scripts/reproduce_table.py --model qwen3.5-4b                           # exit 1 if a cell fails
+python scripts/reproduce_table.py --model qwen3.5-4b                           # Jevidence + accuracy; exit 1 if a cell fails
+python scripts/reproduce_table.py --model qwen3.5-4b --baselines               # also the training-free sum and leave-one-out
 ```
 
 Every script has `--help` and exits non-zero on failure; `evaluate.py` and `reproduce_table.py` write JSON next to
@@ -110,10 +111,10 @@ each of the four base LLMs):
   question; training-free sum: largest difference 4e-6, same top-ranked unit everywhere;
 - decisions: option probabilities equal to 1e-15, no decision changed;
 - leave-one-out drops: equal to 1e-15 (all questions for `qwen3.5-4b`, the first 10 per dataset for the others);
-- `reproduce_table.py`: every cell passes, largest difference below 0.0001 points.
+- `reproduce_table.py --baselines`: every cell passes, largest difference below 0.0001 points.
 
-On an A100 `qwen3.5-4b` also passed every cell and `gemma4-12b` passed 54 of 56 (the two misses are the training-free
-sum), with a few changed decisions and top-ranked units (README, "Results by GPU").
+On an A100, `qwen3.5-4b` passed every cell and `gemma4-12b` passed every Jevidence and accuracy cell. With
+`--baselines`, `gemma4-12b` missed two training-free-sum cells by 1.0 and 1.1 points (README, "Results by GPU").
 
 ## Adding a model
 

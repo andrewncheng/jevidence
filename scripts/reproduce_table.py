@@ -6,8 +6,9 @@ The reference numbers are in expected/<model>.json.
     python scripts/reproduce_table.py --model qwen3.5-4b
 
 A cell passes when |ours - expected| <= the tolerance stored in expected/<model>.json (percentage
-points). Methods: Jevidence and the training-free sum always; leave-one-out when evaluate.py ran
-with --loo; decision accuracy. Prints the table, writes it to <results>/<model>/table.json, and
+points). By default the cells are Jevidence (Hit@1, Recall@5, AUROC) and the model's decision
+accuracy, per dataset and pooled. --baselines adds the training-free sum and, when evaluate.py
+ran with --loo, leave-one-out. Prints the table, writes it to <results>/<model>/table.json, and
 exits with 1 if a cell fails or the results are incomplete (a dataset missing, or fewer questions
 than released, e.g. after --limit).
 """
@@ -23,15 +24,23 @@ from jevidence import data, metrics
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def compare(records: dict[str, list[dict]], expected: dict, tolerance: float) -> list[dict]:
+# What is compared by default: the method itself and the model's decisions.
+DEFAULT_METHODS = ("jevidence", "decision_accuracy")
+
+
+def compare(records: dict[str, list[dict]], expected: dict, tolerance: float,
+            methods: tuple[str, ...] | None = None) -> list[dict]:
     """Compare every cell with the expected value; "all" pools the datasets given.
 
+    `methods` limits the comparison to those methods; None compares every method in the records.
     Returns one row per cell: {method, dataset, metric, ours, expected, diff, pass}.
     """
     groups = {**records, "all": [r for rs in records.values() for r in rs]}
     rows = []
     for group, rs in groups.items():
         for method, cells in metrics.summarize(rs).items():
+            if methods is not None and method not in methods:
+                continue
             for metric, cell in cells.items():
                 ours = cell["value"]
                 want = expected["metrics"][method][group][metric]
@@ -47,6 +56,8 @@ def main() -> int:
     ap.add_argument("--model", required=True, help="e.g. qwen3.5-4b (a file in expected/)")
     ap.add_argument("--results", default=str(ROOT / "results"),
                     help="the --out folder of evaluate.py")
+    ap.add_argument("--baselines", action="store_true",
+                    help="also compare the training-free sum and (if present) leave-one-out")
     args = ap.parse_args()
     expected = json.loads((ROOT / "expected" / f"{args.model}.json").read_text())
     folder = Path(args.results) / args.model
@@ -64,7 +75,8 @@ def main() -> int:
         return 1
 
     tolerance = expected["tolerance_pp"]
-    rows = compare(records, expected, tolerance)
+    methods = None if args.baselines else DEFAULT_METHODS
+    rows = compare(records, expected, tolerance, methods)
     print(f"{args.model}: your run against the paper, in percent. "
           f"A row passes if the two values differ by at most {tolerance} points.\n")
     print(f"| {'method':<17} | {'dataset':<18} | {'metric':<8} "

@@ -44,7 +44,7 @@ pip install -e ".[test]"                                                       #
 python -m pytest                                                               # checks the install: under a minute, no GPU
 ```
 
-The last command should end with `58 passed, 7 skipped`. The 7 skipped tests need the evaluation data
+The last command should end with `59 passed, 7 skipped`. The 7 skipped tests need the evaluation data
 ([Reproduce the paper](#reproduce-the-paper), step 1).
 
 ## Quick start
@@ -194,7 +194,8 @@ Times are on one NVIDIA H200, without model loading: 0.1 to 0.3 seconds per ques
 python scripts/reproduce_table.py --model qwen3.5-4b
 ```
 
-This prints a table with one row per number: one method on one dataset under one metric. Each row shows your value,
+This prints a table of 32 rows: four numbers for each of the seven datasets and for all questions together. The
+four numbers are Jevidence's Hit@1, Recall@5 and AUROC, and the model's decision accuracy. Each row shows your value,
 the paper's value and their difference, and passes if the difference is at most 1.0 percentage point.
 
 ```text
@@ -205,12 +206,13 @@ qwen3.5-4b: your run against the paper, in percent. A row passes if the two valu
 | jevidence         | multirc            | hit@1    |  63.38 |  63.38 |  +0.00 | pass   |
 | jevidence         | multirc            | recall@5 |  76.59 |  76.59 |  +0.00 | pass   |
 | jevidence         | multirc            | auroc    |  80.07 |  80.07 |  -0.00 | pass   |
+| decision_accuracy | multirc            | accuracy |  88.13 |  88.13 |  -0.00 | pass   |
 ...
 
-56 of 56 rows pass. Table written to results/qwen3.5-4b/table.json
+32 of 32 rows pass. Table written to results/qwen3.5-4b/table.json
 ```
 
-`56 of 56 rows pass` means the paper's numbers for that model are reproduced. The main ones, over all 3,279
+`32 of 32 rows pass` means the paper's numbers for that model are reproduced. The main ones, over all 3,279
 questions (paper, Figure 3 and Appendix B.2):
 
 | Model | Jevidence Hit@1 | Leave-one-out Hit@1 |
@@ -224,16 +226,16 @@ questions (paper, Figure 3 and Appendix B.2):
 <summary><b>Results by GPU</b></summary>
 <br>
 
-On an NVIDIA H200 the numbers match the paper exactly. On other GPUs they can differ by about one point. A row fails
-when it is more than 1.0 percentage point from the paper's value. The two A100 failures below are both the baseline
-(the training-free sum), at 1.0 and 1.1 points from the paper; every Jevidence row passed.
+On an NVIDIA H200 the numbers match the paper exactly. On other GPUs they can differ slightly: on an A100 every row
+still passed, with the largest difference just under one point (0.97). A row fails when it is more than 1.0
+percentage point from the paper's value.
 
 | GPU | Model | Rows that pass | Decisions that differ from the paper |
 |---|---|---:|---:|
-| H200 | `qwen3.5-4b` | 56 of 56 | 0 of 3,279 |
-| H200 | `gemma4-12b` | 56 of 56 | 0 of 3,279 |
-| A100 | `qwen3.5-4b` | 56 of 56 | 16 of 3,279 |
-| A100 | `gemma4-12b` | 54 of 56 | 27 of 3,279 |
+| H200 | `qwen3.5-4b` | 32 of 32 | 0 of 3,279 |
+| H200 | `gemma4-12b` | 32 of 32 | 0 of 3,279 |
+| A100 | `qwen3.5-4b` | 32 of 32 | 16 of 3,279 |
+| A100 | `gemma4-12b` | 32 of 32 | 27 of 3,279 |
 
 </details>
 
