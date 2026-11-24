@@ -89,8 +89,9 @@ decision: true [0.999 0.001]
 | `result.top(k)` | the indices of the `k` highest-scoring units |
 
 A question can have 2 to 16 options, shown to the model as letters A to P; more than 16 raises an error. This is a
-default, not a limit of the method. It is inherited from the paper's post-trained models, whose decision head has
-16 outputs by default, and the prompt format keeps it. The four open models here have no decision head: their
+default, not a limit of the method. It is inherited from the paper's four post-trained models (Jeff-1.1-Large,
+Jeff-1.1-Medium, Jeff-1.1-Qwen-27B and Jeff-1.1-Qwen-4B), each of which has a decision head with 16 outputs, and the
+prompt format keeps it. The four open models here have no decision head: their
 decision is read from the probabilities of the letter tokens, so the cap could be raised for them.
 
 Scores are comparable within one question only. To supply your own units, pass them as a list of strings in
@@ -243,10 +244,11 @@ The format of the evaluation files is described in [`data/README.md`](data/READM
 This repository does not include probes for the post-trained models, the paper's other attribution baselines, or
 its figures and latency study. [`scripts/fit_probe.py`](scripts/fit_probe.py) fits a probe on your own questions.
 
-**Limits inherited from the post-trained models.** The released code keeps their input format so that prompts match
+**Limits inherited from the post-trained models.** The paper's post-trained models are Jeff-1.1-Large,
+Jeff-1.1-Medium, Jeff-1.1-Qwen-27B and Jeff-1.1-Qwen-4B. The released code keeps their input format so that prompts match
 what the probes were fitted with. Three things follow:
 
-- at most 16 answer options per question;
+- at most 16 answer options per question (their decision head has 16 outputs);
 - the fixed system instruction and JSON layout shown under [Quick start](#quick-start);
 - every question must be a choice among listed options; open-ended questions are not supported.
 
