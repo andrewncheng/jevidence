@@ -145,37 +145,18 @@ Each call `jev(question, options, context)` does three things, in this order:
 Fitting the probe uses no human-marked evidence in our experimental set-up.
 
 <details>
-<summary><b>The math, next to the code</b></summary>
+<summary><b>The math</b></summary>
 <br>
 
 $A_t[j, h]$ is the attention from prompt position $t$ to the tokens of unit $j$, in head $h$. $T$ is the last prompt
-position. $H$ is the number of heads read. $K$ is the number of positions before $T$ that are read (3 to 15,
-depending on the model).
+position, $H$ the number of heads read, and $K$ the number of positions before $T$ that are read (3 to 15, depending
+on the model). Unit $j$ has features $b_j$ and score $s_j$; the weights $\theta$ are the probe.
 
-Features of unit $j$: its attention at $T$, then its mean attention over the $K$ positions before $T$.
+$$b_j = \left[\ A_T[j, :] \ \middle|\ \frac{1}{K} \sum_{k=1}^{K} A_{T-k}[j, :] \ \right] \in \mathbb{R}^{2H}
+\qquad\qquad s_j = \theta^\top b_j$$
 
-$$b_j = \left[\ A_T[j, :] \ \middle|\ \frac{1}{K} \sum_{k=1}^{K} A_{T-k}[j, :] \ \right] \in \mathbb{R}^{2H}$$
-
-Score of unit $j$: a weighted sum of its features, with no bias term. The weights $\theta$ are the probe.
-
-$$s_j = \theta^\top b_j$$
-
-Both formulas are in [`probe.py`](src/jevidence/probe.py). `attention` has shape `[positions, units, heads]`;
-`attention[0]` is $A_T$, `attention[k]` is $A_{T-k}$, and `window` is $K$.
-
-```python
-def features(attention, window):                      # b_j for every unit: shape [units, 2H]
-    return torch.cat([attention[0],                       # A_T
-                      attention[1:window + 1].mean(0)],   # mean of A_{T-1} ... A_{T-K}
-                     dim=1)
-
-def linear_scores(attention, window, theta):          # s_j for every unit: shape [units]
-    b = features(attention, window).double()
-    return (b @ torch.as_tensor(theta, dtype=torch.float64, device=b.device)).cpu().numpy()
-```
-
-After a call: `result.attention` is $A$, `jev.probe.window` is $K$, `jev.probe.theta` is $\theta$, and
-`result.scores` is $s$.
+In the code ([`probe.py`](src/jevidence/probe.py)): `result.attention` is $A$, `jev.probe.window` is $K$,
+`jev.probe.theta` is $\theta$, and `result.scores` is $s$.
 
 </details>
 
