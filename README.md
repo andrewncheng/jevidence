@@ -32,7 +32,16 @@ This is the code for the paper *Jevidence: Evidence for System One Model Decisio
 
 ## Installation
 
-You need Linux, Python 3.12, and an NVIDIA GPU with a driver that supports CUDA 13.
+You need Linux, Python 3.12, and one NVIDIA GPU with a driver that supports CUDA 13. How much GPU memory depends on
+the model:
+
+| Model | GPU memory needed | Example GPUs |
+|---|---:|---|
+| `qwen3.5-4b` | 16 GB | RTX 4080, A4000, T4, or larger |
+| `gemma4-12b` | 32 GB | V100 32 GB, A100 40 GB, or larger |
+| `qwen3.6-27b`, `gemma4-31b` | 80 GB | A100 80 GB, H100, H200 |
+
+We tested on an H200 (all four models) and an A100 (the two smaller models).
 
 ```bash
 git clone <this repository> jevidence && cd jevidence
