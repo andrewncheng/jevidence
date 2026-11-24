@@ -47,10 +47,12 @@ from jevidence import Jevidence
 
 jev = Jevidence.load("qwen3.5-4b")    # downloads the model (9 GB) on first use
 
+question = "Claim: the drug lowered blood pressure. Does the document support the claim?"
+options = [("true", "The document supports the claim."), ("false", "The document does not support the claim.")]
 document = ("The trial enrolled 120 adults with hypertension. After eight weeks, systolic blood pressure fell by "
             "12 mmHg in the drug group.\nThe placebo group showed no change. Side effects were mild.")
-options = [("true", "The document supports the claim."), ("false", "The document does not support the claim.")]
-result = jev("Claim: the drug lowered blood pressure. Does the document support the claim?", options, document)
+
+result = jev(question, options, document)
 
 print("decision:", result.decision, result.probs.round(3))
 for j in result.top(2):

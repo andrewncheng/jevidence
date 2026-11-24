@@ -3,8 +3,8 @@
 
   <!-- input -->
   <text x="32" y="44" font-size="12" font-weight="600" fill="#57606a" letter-spacing="1">QUESTION</text>
-  <text x="32" y="70" font-size="15" fill="#1f2328">Does the document support the claim</text>
-  <text x="32" y="91" font-size="15" fill="#1f2328">that the drug lowered blood pressure?</text>
+  <text x="32" y="70" font-size="15" fill="#1f2328">Claim: the drug lowered blood pressure.</text>
+  <text x="32" y="91" font-size="15" fill="#1f2328">Does the document support the claim?</text>
 
   <text x="32" y="140" font-size="12" font-weight="600" fill="#57606a" letter-spacing="1">MODEL'S DECISION</text>
   <rect x="32" y="154" width="104" height="38" rx="8" fill="#1f6feb"/>
