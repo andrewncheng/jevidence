@@ -1,8 +1,7 @@
 <h1 align="center">Jevidence</h1>
 
 <p align="center">
-  Enabling fast evidence retrieval one decision ,<br>
-  at a time.
+  Enabling evidence for fast decisions at scale.
 </p>
 
 <p align="center">
