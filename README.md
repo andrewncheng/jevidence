@@ -103,7 +103,7 @@ This example uses `qwen3.5-4b`, the smallest model. The others are listed under 
 The same example, step by step, is in the notebook [`tutorial.ipynb`](tutorial.ipynb).
 
 <details>
-<summary><b>The prompt the model reads</b></summary>
+<summary><b>Prompt instructions (automated)</b></summary>
 <br>
 
 Jevidence automatically builds the prompt from your three inputs. The prompt contains the system's
