@@ -102,8 +102,8 @@ This example uses `qwen3.5-4b`, the smallest model. The others are listed under 
 <summary><b>The prompt the model reads</b></summary>
 <br>
 
-Jevidence automatically builds the prompt from your three inputs. It is JSON file that contains the system's
-message which is fixed and the user message's which is one JSON object (the context under `"evidence"`, the question under
+Jevidence automatically builds the prompt from your three inputs. The prompt contains the system's
+message which is fixed and the user's message (the context under `"evidence"`, the question under
 `"criterion"`, and the options lettered A, B, ... in the order given). We give an example based off the figure above:
 
 ```text
