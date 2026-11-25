@@ -13,6 +13,7 @@
 <p align="center"><b>
   <a href="#installation">Installation</a> ·
   <a href="#quick-start">Quick start</a> ·
+  <a href="tutorial.ipynb">Tutorial</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#reproduce-the-paper">Reproduce the paper</a> ·
   <a href="#fit-your-own-probe">Fit your own probe</a> ·
@@ -53,6 +54,8 @@ The first GPU run compiles a small helper for PyTorch. This needs a C compiler a
 (`python3-dev` on Debian and Ubuntu, `python3-devel` on Red Hat).
 
 ## Quick start
+
+The notebook [`tutorial.ipynb`](tutorial.ipynb) walks through this example step by step.
 
 ```python
 from jevidence import Jevidence
@@ -99,8 +102,6 @@ Scores are comparable within one question only. To supply your own units, pass t
 context order: `jev(question, options, units=[...])`.
 
 This example uses `qwen3.5-4b`, the smallest model. The others are listed under [Models](#models).
-
-The same example, step by step, is in the notebook [`tutorial.ipynb`](tutorial.ipynb).
 
 <details>
 <summary><b>Prompt building (automated)</b></summary>
