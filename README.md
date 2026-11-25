@@ -329,19 +329,18 @@ The prompt format and the cap of 16 options come from the Jeff 1.1 models, whose
 
 ## Data
 
-Everything is in one Hugging Face dataset,
+All data is in one Hugging Face dataset,
 [andrewcheng12/jevidence-data](https://huggingface.co/datasets/andrewcheng12/jevidence-data) (private for now).
 
-| Folder | Contents |
-|---|---|
-| `eval/` | the seven evaluation datasets: 3,279 questions with human-marked evidence |
-| `training/` | the 44,747 training and 2,320 development questions the probes were fitted on |
+| Folder | Contents | Used to |
+|---|---|---|
+| `eval/` | 3,279 questions from seven datasets, with human-marked evidence | [reproduce the paper](#reproduce-the-paper) |
+| `training/` | 44,747 training and 2,320 development questions | [fit a probe](#fit-your-own-probe) |
 
-The format of the evaluation files is described in [`data/README.md`](data/README.md). The training files use
-the same format without the evidence fields; `training/README.md` in the dataset describes them.
+Both folders use the file format described in [`data/README.md`](data/README.md). The training files have no
+evidence fields.
 
-This repository does not include the paper's other attribution baselines, its figures or its latency study.
-[`scripts/fit_probe.py`](scripts/fit_probe.py) fits a probe on the training questions or on your own.
+Not included: the paper's other attribution baselines, its figures and its latency study.
 
 ## Repository
 
