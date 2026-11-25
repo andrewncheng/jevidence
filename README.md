@@ -247,7 +247,9 @@ percentage point from the paper's value.
 ## Fit your own probe
 
 The probes were fitted on 44,747 training and 2,320 development questions, which are in the same Hugging Face
-dataset. To download them and fit a probe for a model:
+dataset. The first command below downloads them into two files: `data/training/train.jsonl` holds the 44,747
+training questions, and `data/training/dev.jsonl` the 2,320 development questions used to choose the window K. The
+second command fits a probe for a model:
 
 ```bash
 python -m jevidence.data data --download --training
@@ -256,8 +258,8 @@ python scripts/fit_probe.py --hf-id Qwen/Qwen3.5-4B --revision 851bf6e806efd8d0a
 ```
 
 A full fit costs about nine forward passes per question: on one H200, an estimated 6 hours for `qwen3.5-4b` and
-`gemma4-12b`, 12 for `gemma4-31b` and 16 for `qwen3.6-27b`. Add `--limit 1000` to try it on the first 1,000
-questions of each file.
+`gemma4-12b`, 12 for `gemma4-31b` and 16 for `qwen3.6-27b`. To try it quickly, add `--limit 1000`: it uses only
+the first 1,000 questions of `train.jsonl` and of `dev.jsonl`.
 
 The released probes were fitted with the research code, so a refit comes close to them but does not match them
 exactly (`data/training/README.md` says why).

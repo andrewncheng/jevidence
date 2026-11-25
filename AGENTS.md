@@ -60,7 +60,7 @@ the simplest way to parallelize leave-one-out. Run models only on a GPU machine 
 
 `scripts/fit_probe.py` on all 47,067 training questions, estimated from 400 to 800 timed questions on one H200:
 about 6.6 h (`qwen3.5-4b`), 6.1 h (`gemma4-12b`), 12.3 h (`gemma4-31b`) and 16.5 h (`qwen3.6-27b`). `--limit N` uses
-the first N questions of each file (the files are in random order).
+only the first N questions of `train.jsonl` and of `dev.jsonl` (both are in random order).
 
 ## Invariants (changing any of these changes the numbers)
 

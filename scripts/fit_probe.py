@@ -13,7 +13,8 @@ answers or evidence marks are needed: the targets are the model's own leave-one-
 question the script runs one decision pass (attention at T, ..., T-15) and one pass per unit
 (leave-one-out), caches both in <out>.cache.npz, fits one probe per window K in
 {1, 3, 5, 6, 7, 8, 9, 11, 13, 15} and keeps the K with the highest criterion on the development
-questions. --limit N uses the first N questions of each file, for a quick trial.
+questions. To try it quickly, add --limit N: it uses only the first N questions of train.jsonl and of
+dev.jsonl (the --train and --dev files).
 
     python scripts/fit_probe.py --hf-id Qwen/Qwen3.5-4B \
         --revision 851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a \
@@ -89,8 +90,9 @@ def main() -> int:
     ap.add_argument("--out", required=True, help="the probe file to write (.json)")
     ap.add_argument("--model-path", default=None, help="local copy of the pinned revision")
     ap.add_argument("--device", default="cuda", help="torch device, e.g. cuda")
-    ap.add_argument("--limit", type=int, default=None,
-                    help="use only the first N questions of each file (a quick trial)")
+    ap.add_argument("--limit", type=int, default=None, metavar="N",
+                    help="to try it quickly: use only the first N questions of train.jsonl and of "
+                         "dev.jsonl (the --train and --dev files)")
     args = ap.parse_args()
 
     # Run the model once and cache what the fits need: "train/attention", ..., "dev/groups".
