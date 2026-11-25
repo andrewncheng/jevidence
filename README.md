@@ -98,6 +98,8 @@ context order: `jev(question, options, units=[...])`.
 
 This example uses `qwen3.5-4b`, the smallest model. The others are listed under [Models](#models).
 
+The same example, step by step, is in the notebook [`tutorial.ipynb`](tutorial.ipynb).
+
 <details>
 <summary><b>The prompt the model reads</b></summary>
 <br>
@@ -323,6 +325,7 @@ scripts/                evaluate.py, reproduce_table.py, fit_probe.py
 expected/               the paper's numbers, read by reproduce_table.py
 data/                   the evaluation data goes here; README.md gives its format
 tests/                  CPU tests
+tutorial.ipynb          one example from start to end
 AGENTS.md               for coding agents: exact settings, costs, and what must not change
 ```
 
