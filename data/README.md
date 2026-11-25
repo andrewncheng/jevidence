@@ -6,7 +6,7 @@ least one sentence of the context as evidence. This is what the paper evaluates 
 ## Get the data
 
 The data is hosted on Hugging Face as the dataset
-[andrewcheng12/jevidence-eval](https://huggingface.co/datasets/andrewcheng12/jevidence-eval). From the repository
+[andrewcheng12/jevidence-data](https://huggingface.co/datasets/andrewcheng12/jevidence-data), in its `eval/` folder. From the repository
 root:
 
 ```bash
@@ -18,8 +18,8 @@ The dataset is private for now. Until it is public, the download needs an accoun
 `hf auth login` once before the first command. The manual route does the same thing:
 
 ```bash
-hf download andrewcheng12/jevidence-eval jevidence-data-v1.tar.gz --repo-type dataset --local-dir data
-tar -xzf data/jevidence-data-v1.tar.gz -C data
+hf download andrewcheng12/jevidence-data eval/jevidence-data-v1.tar.gz --repo-type dataset --local-dir data
+tar -xzf data/eval/jevidence-data-v1.tar.gz -C data
 ```
 
 The bundle unpacks into this folder: one `<dataset>.jsonl` file per dataset (or its fallback form, see the end of

@@ -306,10 +306,13 @@ The prompt format and the cap of 16 options come from the Jeff 1.1 models, whose
 
 ## Data
 
-| Dataset | Contents | Hugging Face |
-|---|---|---|
-| **Evaluation data** | the seven evaluation datasets: 3,279 questions with human-marked evidence | [andrewcheng12/jevidence-eval](https://huggingface.co/datasets/andrewcheng12/jevidence-eval) (private for now) |
-| **Training data** | 44,747 training and 2,320 development questions with each model's leave-one-out scores, used to fit the probes | [andrewcheng12/jevidence-training](https://huggingface.co/datasets/andrewcheng12/jevidence-training) (private and empty for now) <!-- TODO(data): upload the training data --> |
+Everything is in one Hugging Face dataset,
+[andrewcheng12/jevidence-data](https://huggingface.co/datasets/andrewcheng12/jevidence-data) (private for now).
+
+| Folder | Contents |
+|---|---|
+| `eval/` | the seven evaluation datasets: 3,279 questions with human-marked evidence |
+| `training/` | the data used to fit the probes. Not uploaded yet. <!-- TODO(data): upload the training data --> |
 
 The format of the evaluation files is described in [`data/README.md`](data/README.md).
 
