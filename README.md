@@ -103,7 +103,7 @@ This example uses `qwen3.5-4b`, the smallest model. The others are listed under 
 The same example, step by step, is in the notebook [`tutorial.ipynb`](tutorial.ipynb).
 
 <details>
-<summary><b>Prompt instructions (automated)</b></summary>
+<summary><b>Prompt building (automated)</b></summary>
 <br>
 
 Jevidence automatically builds the prompt from your three inputs. The prompt contains the system's
@@ -125,7 +125,7 @@ user:
 }
 ```
 
-The JSON is sent on a single line; it is indented here for reading. The probes were fitted with this exact layout
+The JSON is sent on a single line (indented here for readability). The probes were fitted with this exact layout
 ([`prompt.py`](src/jevidence/prompt.py)).
 
 </details>
@@ -162,7 +162,7 @@ In the code ([`probe.py`](src/jevidence/probe.py)): `result.attention` is $A$, `
 ## Reproduce the paper
 
 To reproduce our paper's results, follow the three steps below. They work with any of the eight ready-to-use
-[models](#models). The examples use `qwen3.5-4b`.
+[models](#models). The examples here use `qwen3.5-4b`.
 
 **Step 1. Download the evaluation data.**
 
