@@ -267,43 +267,42 @@ exactly (`data/training/README.md` says why).
 
 ## Models
 
-Jevidence needs one probe per model. Eight models are ready to use; four more have probe weights only.
+The paper studies two kinds of model:
+
+- A *base LLM* is an open language model used as released, prompted to answer with one of the options.
+- A *System One model* is a base LLM fine-tuned to make that decision in a single forward pass.
+
+[Jeff 1.1](https://huggingface.co/collections/jgeuter/jeff-11) is a family of four open System One models, each fine-tuned from one of the base
+LLMs below. Jevidence needs one probe per model.
 
 ### Ready to use
 
-Load a model by name and run it, as in the [Quick start](#quick-start):
+Load any of these eight by name, as in the [Quick start](#quick-start):
 
 ```python
 jev = Jevidence.load("jeff-1.1-large")
 ```
 
-| Model | Name | Kind | Minimum GPU memory | Hugging Face |
-|---|---|---|---:|---|
-| Jeff-1.1-Large | `jeff-1.1-large` | System One model | 80 GB | [Jeff 1.1](https://huggingface.co/collections/jgeuter/jeff-11) |
-| Jeff-1.1-Medium | `jeff-1.1-medium` | System One model | 32 GB | [Jeff 1.1](https://huggingface.co/collections/jgeuter/jeff-11) |
-| Jeff-1.1-Qwen-27B | `jeff-1.1-qwen-27b` | System One model | 80 GB | [Jeff 1.1](https://huggingface.co/collections/jgeuter/jeff-11) |
-| Jeff-1.1-Qwen-4B | `jeff-1.1-qwen-4b` | System One model | 16 GB | [Jeff 1.1](https://huggingface.co/collections/jgeuter/jeff-11) |
-| Gemma-4-31B | `gemma4-31b` | base LLM | 80 GB | [google/gemma-4-31B-it](https://huggingface.co/google/gemma-4-31B-it) |
-| Gemma-4-12B | `gemma4-12b` | base LLM | 32 GB | [google/gemma-4-12B-it](https://huggingface.co/google/gemma-4-12B-it) |
-| Qwen3.6-27B | `qwen3.6-27b` | base LLM | 80 GB | [Qwen/Qwen3.6-27B](https://huggingface.co/Qwen/Qwen3.6-27B) |
-| Qwen3.5-4B | `qwen3.5-4b` | base LLM | 16 GB | [Qwen/Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B) |
+| Model | Name | Kind | Fine-tuned from | Minimum GPU memory | Hugging Face |
+|---|---|---|---|---:|---|
+| Jeff-1.1-Large | `jeff-1.1-large` | System One model | Gemma-4-31B | 80 GB | [Jeff 1.1](https://huggingface.co/collections/jgeuter/jeff-11) |
+| Jeff-1.1-Medium | `jeff-1.1-medium` | System One model | Gemma-4-12B | 32 GB | [Jeff 1.1](https://huggingface.co/collections/jgeuter/jeff-11) |
+| Jeff-1.1-Qwen-27B | `jeff-1.1-qwen-27b` | System One model | Qwen3.6-27B | 80 GB | [Jeff 1.1](https://huggingface.co/collections/jgeuter/jeff-11) |
+| Jeff-1.1-Qwen-4B | `jeff-1.1-qwen-4b` | System One model | Qwen3.5-4B | 16 GB | [Jeff 1.1](https://huggingface.co/collections/jgeuter/jeff-11) |
+| Gemma-4-31B | `gemma4-31b` | base LLM | | 80 GB | [google/gemma-4-31B-it](https://huggingface.co/google/gemma-4-31B-it) |
+| Gemma-4-12B | `gemma4-12b` | base LLM | | 32 GB | [google/gemma-4-12B-it](https://huggingface.co/google/gemma-4-12B-it) |
+| Qwen3.6-27B | `qwen3.6-27b` | base LLM | | 80 GB | [Qwen/Qwen3.6-27B](https://huggingface.co/Qwen/Qwen3.6-27B) |
+| Qwen3.5-4B | `qwen3.5-4b` | base LLM | | 16 GB | [Qwen/Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B) |
 
-A System One model is a language model tuned to answer decision questions in a single forward pass. A base LLM is
-an ordinary open model, prompted to answer the same questions. Each Jeff 1.1 model is tuned from the base LLM of the
-same size: Large from Gemma-4-31B, Medium from Gemma-4-12B, Qwen-27B from Qwen3.6-27B, Qwen-4B from Qwen3.5-4B.
-
-The Jeff 1.1 weights are licensed CC BY-NC 4.0 (non-commercial). This release reads their decision head directly
-([`jeff.py`](src/jevidence/jeff.py), which re-implements part of the
-[Jeff serving code](https://github.com/j-geuter/Jeff), Apache 2.0).
-
-All eight were checked on an NVIDIA H200 against the paper's numbers. Qwen3.5-4B and Gemma-4-12B were also run on an
-A100.
+All eight were checked against the paper's numbers on an NVIDIA H200. The Jeff 1.1 weights are licensed
+CC BY-NC 4.0 (non-commercial); their decision head is read by [`jeff.py`](src/jevidence/jeff.py), adapted from the
+[Jeff serving code](https://github.com/j-geuter/Jeff) (Apache 2.0).
 
 ### Probe weights only
 
-Four other System One models from the paper have their probes here, but this release cannot run them: each needs
-its vendor's own loading code and prompt format. `Jevidence.load` stops with an error for these. The weights are
-usable only if you run the model with its own code and capture the attention yourself.
+The paper also evaluates four System One models from other groups. Their probes are included, but this release
+cannot run those models: each needs its own loading code and prompt format, so `Jevidence.load` raises an error.
+To use one of these probes, run the model with its own code and capture the attention yourself.
 
 ```python
 from jevidence.probe import Probe
