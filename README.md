@@ -266,9 +266,10 @@ We stored the leave-one-out drops of `gemma4-12b` and `gemma4-31b` for 40,830 of
 none. For these two models, add `--stored-drops data/training/loo/gemma4-12b.json` (or `gemma4-31b.json`) to skip
 those passes: a full fit then takes an estimated 1.3 and 2.4 hours.
 
-The released probes were fitted with the research code, so a refit comes close to them but does not match them
-exactly. For `qwen3.5-4b`, a full refit chose the same window and ranks the same unit first as the released probe on
-92% of the development questions with more than one unit (`data/training/README.md` has the details).
+The released probes were fitted with the research code, so a refit does not match them exactly. For `qwen3.5-4b`,
+a full refit chose the same window and ranks the same unit first as the released probe on 92% of the development
+questions with more than one unit (`data/training/README.md` has the details). On the seven evaluation datasets its
+Hit@1 is 71.0, against 73.3 for the released probe on the same GPU.
 
 ## Models
 
