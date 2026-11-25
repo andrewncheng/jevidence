@@ -13,8 +13,11 @@ answers or evidence marks are needed: the targets are the model's own leave-one-
 question the script runs one decision pass (attention at T, ..., T-15) and one pass per unit
 (leave-one-out), caches both in <out>.cache.npz, fits one probe per window K in
 {1, 3, 5, 6, 7, 8, 9, 11, 13, 15} and keeps the K with the highest criterion on the development
-questions. To try it quickly, add --limit N: it uses only the first N questions of train.jsonl and of
-dev.jsonl (the --train and --dev files).
+questions. To try it quickly, --train-limit N and --dev-limit N use only the first N questions of
+the --train and the --dev file.
+
+The cache holds the passes of exactly the questions it was built from (their ids, with the model
+and revision). A run with other questions, for example another limit, stops instead of reusing it.
 
     python scripts/fit_probe.py --hf-id Qwen/Qwen3.5-4B \
         --revision 851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a \
@@ -44,8 +47,8 @@ def collect(model: DecisionModel, questions: list[data.Question]) -> dict[str, n
     """Run the decision pass and leave-one-out on every question.
 
     Returns, over all units of all questions, the attention [units, 16, H] at T, ..., T-15 and the
-    leave-one-out drops [units], plus the units per question ("sizes") and the data source of each
-    question ("groups").
+    leave-one-out drops [units], plus the units per question ("sizes"), the data source of each
+    question ("groups") and the question ids ("ids").
     """
     attention, drops = [], []
     # Seconds spent in the decision passes and in the leave-one-out passes.
@@ -66,7 +69,8 @@ def collect(model: DecisionModel, questions: list[data.Question]) -> dict[str, n
     sources = sorted({q.dataset for q in questions})
     return {"attention": np.concatenate(attention), "drops": np.concatenate(drops),
             "sizes": np.asarray([len(q.units) for q in questions]),
-            "groups": np.asarray([sources.index(q.dataset) for q in questions])}
+            "groups": np.asarray([sources.index(q.dataset) for q in questions]),
+            "ids": np.asarray([q.id for q in questions])}
 
 
 def as_questions(arrays: dict[str, np.ndarray], window: int, device: str) -> Questions:
@@ -90,25 +94,38 @@ def main() -> int:
     ap.add_argument("--out", required=True, help="the probe file to write (.json)")
     ap.add_argument("--model-path", default=None, help="local copy of the pinned revision")
     ap.add_argument("--device", default="cuda", help="torch device, e.g. cuda")
-    ap.add_argument("--limit", type=int, default=None, metavar="N",
-                    help="to try it quickly: use only the first N questions of train.jsonl and of "
-                         "dev.jsonl (the --train and --dev files)")
+    ap.add_argument("--train-limit", type=int, default=None, metavar="N",
+                    help="use only the first N questions of the --train file (default: all)")
+    ap.add_argument("--dev-limit", type=int, default=None, metavar="N",
+                    help="use only the first N questions of the --dev file (default: all)")
     args = ap.parse_args()
 
-    # Run the model once and cache what the fits need: "train/attention", ..., "dev/groups".
+    questions = {"train": data.read(args.train)[:args.train_limit],
+                 "dev": data.read(args.dev)[:args.dev_limit]}
+    model_id = f"{args.hf_id}@{args.revision}"
+    # Run the model once and cache what the fits need: "train/attention", ..., "dev/ids".
     cache = Path(args.out).with_suffix(".cache.npz")
-    if not cache.exists():
+    if cache.exists():
+        stored = np.load(cache)
+        # Reuse the cache only for the same model and exactly the same questions.
+        same = "model" in stored.files and str(stored["model"]) == model_id and all(
+            f"{part}/ids" in stored.files and stored[f"{part}/ids"].tolist() == [q.id for q in qs]
+            for part, qs in questions.items())
+        if not same:
+            print(f"{cache} holds the passes of another model or other questions (another file or "
+                  "limit); delete it, or choose another --out", file=sys.stderr)
+            return 1
+        print(f"using the passes cached in {cache} (delete it to run the model again)", flush=True)
+    else:
         model = DecisionModel.load(args.hf_id, args.revision, args.device, args.model_path)
         parts = {}
-        for part, path in (("train", args.train), ("dev", args.dev)):
-            print(f"{part}: {path}", flush=True)
-            parts[part] = collect(model, data.read(path)[:args.limit])
+        for part, qs in questions.items():
+            print(f"{part}: {len(qs)} questions", flush=True)
+            parts[part] = collect(model, qs)
         flat = {f"{part}/{k}": v for part, columns in parts.items() for k, v in columns.items()}
-        np.savez(cache, layers=np.asarray(model.layers), heads=model.heads, **flat)
+        np.savez(cache, layers=np.asarray(model.layers), heads=model.heads, model=model_id, **flat)
         del model
-    else:
-        print(f"using the passes cached in {cache} (delete it to run the model again)", flush=True)
-    stored = np.load(cache)
+        stored = np.load(cache)
     arrays = {}
     for part in ("train", "dev"):
         prefix = part + "/"

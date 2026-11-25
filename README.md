@@ -45,7 +45,7 @@ pip install -e ".[test]"                                                       #
 python -m pytest                                                               # checks the install: under a minute, no GPU
 ```
 
-The last command should end with `63 passed, 8 skipped`. The skipped tests need the evaluation data
+The last command should end with `64 passed, 8 skipped`. The skipped tests need the evaluation data
 ([Reproduce the paper](#reproduce-the-paper), step 1) or the training data
 ([Fit your own probe](#fit-your-own-probe)).
 
@@ -258,8 +258,8 @@ python scripts/fit_probe.py --hf-id Qwen/Qwen3.5-4B --revision 851bf6e806efd8d0a
 ```
 
 A full fit costs about nine forward passes per question: on one H200, an estimated 6 hours for `qwen3.5-4b` and
-`gemma4-12b`, 12 for `gemma4-31b` and 16 for `qwen3.6-27b`. To try it quickly, add `--limit 1000`: it uses only
-the first 1,000 questions of `train.jsonl` and of `dev.jsonl`.
+`gemma4-12b`, 12 for `gemma4-31b` and 16 for `qwen3.6-27b`. To try it quickly, add
+`--train-limit 1000 --dev-limit 200`, which uses only the first 1,000 training and 200 development questions.
 
 The released probes were fitted with the research code, so a refit comes close to them but does not match them
 exactly (`data/training/README.md` says why).

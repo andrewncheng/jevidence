@@ -59,8 +59,9 @@ Times exclude model loading (1-3 minutes from a local disk). Split long runs by 
 the simplest way to parallelize leave-one-out. Run models only on a GPU machine or job, never on a shared login node.
 
 `scripts/fit_probe.py` on all 47,067 training questions, estimated from 400 to 800 timed questions on one H200:
-about 6.6 h (`qwen3.5-4b`), 6.1 h (`gemma4-12b`), 12.3 h (`gemma4-31b`) and 16.5 h (`qwen3.6-27b`). `--limit N` uses
-only the first N questions of `train.jsonl` and of `dev.jsonl` (both are in random order).
+about 6.6 h (`qwen3.5-4b`), 6.1 h (`gemma4-12b`), 12.3 h (`gemma4-31b`) and 16.5 h (`qwen3.6-27b`).
+`--train-limit N` and `--dev-limit N` use only the first N questions of the `--train` and `--dev` files (both files
+are in random order). The cache `<out>.cache.npz` is reused only for the same model and the same questions.
 
 ## Invariants (changing any of these changes the numbers)
 
