@@ -1,4 +1,5 @@
-"""The seven evaluation sets (paper, Section 3 and Appendix A.4): download, checksums, loading.
+"""The seven evaluation sets (paper, Section 3 and Appendix A.4) and the training questions: download,
+checksums, loading.
 
 One JSONL file per dataset, one question per line, with the fields:
   id, dataset, question, options [{key, text}] (in prompt order), answer (the correct option key),
@@ -16,6 +17,12 @@ texts/<dataset>.jsonl ({"id", "question", "document"} per line). `assemble` join
 
     python -m jevidence.data data --download   # download, unpack into data/, then verify
     python -m jevidence.data data              # assemble fallback-form sets, then verify every file
+
+The same Hugging Face dataset holds the 44,747 training and 2,320 development questions the probes
+were fitted on (paper, Appendix A.1), in this format without the evidence fields. They are what
+scripts/fit_probe.py reads:
+
+    python -m jevidence.data data --download --training   # into data/training/, then verify
 """
 from __future__ import annotations
 
@@ -31,7 +38,7 @@ from .prompt import Option
 
 # Where the data bundle is hosted: a Hugging Face dataset, pinned to one revision.
 DATA_REPO = "andrewcheng12/jevidence-data"
-DATA_REVISION = "43bbf6febd3087651141447ff1f1ca7e86f9c89e"
+DATA_REVISION = "534992e002d2dbc3c6faa75b102e096aad0bed7c"
 DATA_FILE = "eval/jevidence-data-v1.tar.gz"
 DATASETS = ("multirc", "scifact", "contractnli", "hotpotqa", "finqa", "evidence_inference",
             "conditionalqa")
@@ -47,6 +54,13 @@ SHA256 = {
     "finqa": "d37f63e4c686319663b4a516f7adb8723ad184d4577bd6c552ca69fb59b433b4",
     "evidence_inference": "6f89ab29d962e7a3daa095917ce790eb9313b735dbb37a610a3895ab314df714",
     "conditionalqa": "b283ca6bed50de7070a262426bc463df369c1afff2c53f7aab7aab3870b403c8",
+}
+# The training and development questions: the dataset's training/ folder, downloaded to
+# <data_dir>/training/ (44,747 and 2,320 questions).
+TRAINING_DIR = "training"
+TRAINING_SHA256 = {
+    "train.jsonl": "fbd4c6f8b4f0f006be342f331a96ede839268bdeea5e4c41132948e401627916",
+    "dev.jsonl": "dd2ee48e05f8c66bce9ddaba615e83c28e8b21bac323bcfd39d8931de1f75c16",
 }
 
 
@@ -150,7 +164,11 @@ def read(path: str | Path) -> list[Question]:
     absent.
     """
     out = []
-    for line in Path(path).read_text(encoding="utf-8").splitlines():
+    # One question per "\n"-terminated line (str.splitlines would also split at U+2028 and others,
+    # which JSON strings may contain).
+    for line in Path(path).read_text(encoding="utf-8").split("\n"):
+        if not line.strip():
+            continue
         r = json.loads(line)
         out.append(Question(
             id=r["id"], dataset=r.get("dataset", ""), question=r["question"],
@@ -176,6 +194,37 @@ def download(data_dir: str | Path) -> None:
         tar.extractall(root, filter="data")
 
 
+def download_training(data_dir: str | Path) -> None:
+    """Download the training and development questions and their README into data_dir/training/."""
+    from huggingface_hub import hf_hub_download
+
+    for name in (*TRAINING_SHA256, "README.md"):
+        hf_hub_download(DATA_REPO, f"{TRAINING_DIR}/{name}", repo_type="dataset",
+                        revision=DATA_REVISION, local_dir=data_dir)
+
+
+def verify_training(data_dir: str | Path) -> int:
+    """Check the training files against the released checksums; print one line per file.
+
+    Returns 1 if any is missing or differs, else 0.
+    """
+    failed = False
+    for name, expected in TRAINING_SHA256.items():
+        path = Path(data_dir) / TRAINING_DIR / name
+        if not path.exists():
+            print(f"FAILED  {TRAINING_DIR}/{name}: missing (run with --download --training)")
+            failed = True
+            continue
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        if digest != expected:
+            print(f"FAILED  {TRAINING_DIR}/{name}: sha256 {digest} does not match the released file "
+                  f"({expected})")
+            failed = True
+        else:
+            print(f"ok      {TRAINING_DIR}/{name}")
+    return 1 if failed else 0
+
+
 def main() -> int:
     description = ("Verify the evaluation files (assembling sets that came in the fallback form); "
                    "exit code 1 if any is missing or differs from the release.")
@@ -183,10 +232,13 @@ def main() -> int:
     ap.add_argument("data_dir", nargs="?", default="data")
     ap.add_argument("--download", action="store_true",
                     help=f"first download and unpack the Hugging Face dataset {DATA_REPO}")
+    ap.add_argument("--training", action="store_true",
+                    help=f"the training and development questions (data_dir/{TRAINING_DIR}/) instead "
+                         "of the evaluation sets")
     args = ap.parse_args()
     if args.download:
         try:
-            download(args.data_dir)
+            (download_training if args.training else download)(args.data_dir)
         except Exception as error:
             # One line, whatever went wrong (no access, no network, a damaged archive).
             text = str(error).strip()
@@ -195,6 +247,8 @@ def main() -> int:
                   "`hf auth login` with an account that has access (see data/README.md)",
                   file=sys.stderr)
             return 1
+    if args.training:
+        return verify_training(args.data_dir)
     failed = []
     for name in DATASETS:
         try:

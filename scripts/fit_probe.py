@@ -1,9 +1,11 @@
-r"""Fit a Jevidence probe on your own questions (paper, Section 2 and Appendix A.1).
+r"""Fit a Jevidence probe (paper, Section 2 and Appendix A.1).
 
-NOT REPRODUCIBLE END TO END FROM THIS REPOSITORY: the released probes were fitted on 44,747 training
-and 2,320 development questions that are not public, with the research code (jevidence.fit is a
-re-implementation of it). This script is the recipe; the released probes are the reference, and
-expected/ holds the numbers they give.
+The released probes were fitted with the research code on 44,747 training and 2,320 development
+questions. Those questions are in the Hugging Face dataset (python -m jevidence.data data --download
+--training). A refit with this script comes close to a released probe but does not match it
+exactly: jevidence.fit re-implements the research trainer, and for most of these questions the
+package's prompt or units differ from the research pipeline's (data/training/README.md).
+expected/ holds the numbers the released probes give.
 
 Input: two JSONL files of questions in the format of the evaluation sets (id, question, options,
 units; "dataset" names the data source, and the selection criterion averages over sources). No
@@ -11,17 +13,19 @@ answers or evidence marks are needed: the targets are the model's own leave-one-
 question the script runs one decision pass (attention at T, ..., T-15) and one pass per unit
 (leave-one-out), caches both in <out>.cache.npz, fits one probe per window K in
 {1, 3, 5, 6, 7, 8, 9, 11, 13, 15} and keeps the K with the highest criterion on the development
-questions.
+questions. --limit N uses the first N questions of each file, for a quick trial.
 
     python scripts/fit_probe.py --hf-id Qwen/Qwen3.5-4B \
         --revision 851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a \
-        --name my-probe --train train.jsonl --dev dev.jsonl --out my-probe.json
+        --name my-probe --train data/training/train.jsonl --dev data/training/dev.jsonl \
+        --out my-probe.json
 """
 from __future__ import annotations
 
 import argparse
 import json
 import sys
+import time
 from pathlib import Path
 
 import numpy as np
@@ -43,13 +47,21 @@ def collect(model: DecisionModel, questions: list[data.Question]) -> dict[str, n
     question ("groups").
     """
     attention, drops = [], []
+    # Seconds spent in the decision passes and in the leave-one-out passes.
+    seconds = {"decision": 0.0, "leave-one-out": 0.0}
     for i, q in enumerate(questions):
+        start = time.perf_counter()
         out = model.run(q.question, q.options, q.units, max(WINDOWS) + 1)
         # [positions, m, H] -> [m, positions, H], so that the units of all questions stack.
         attention.append(out.attention.permute(1, 0, 2).cpu().numpy())
+        middle = time.perf_counter()
         drops.append(model.leave_one_out(q.question, q.options, q.units, out.probs))
+        seconds["decision"] += middle - start
+        seconds["leave-one-out"] += time.perf_counter() - middle
         if (i + 1) % 500 == 0:
             print(f"  {i + 1}/{len(questions)}", flush=True)
+    per_question = ", ".join(f"{k} {v / max(1, len(questions)):.3f} s" for k, v in seconds.items())
+    print(f"  {len(questions)} questions; per question: {per_question}", flush=True)
     sources = sorted({q.dataset for q in questions})
     return {"attention": np.concatenate(attention), "drops": np.concatenate(drops),
             "sizes": np.asarray([len(q.units) for q in questions]),
@@ -77,17 +89,23 @@ def main() -> int:
     ap.add_argument("--out", required=True, help="the probe file to write (.json)")
     ap.add_argument("--model-path", default=None, help="local copy of the pinned revision")
     ap.add_argument("--device", default="cuda", help="torch device, e.g. cuda")
+    ap.add_argument("--limit", type=int, default=None,
+                    help="use only the first N questions of each file (a quick trial)")
     args = ap.parse_args()
 
     # Run the model once and cache what the fits need: "train/attention", ..., "dev/groups".
     cache = Path(args.out).with_suffix(".cache.npz")
     if not cache.exists():
         model = DecisionModel.load(args.hf_id, args.revision, args.device, args.model_path)
-        parts = {part: collect(model, data.read(path))
-                 for part, path in (("train", args.train), ("dev", args.dev))}
+        parts = {}
+        for part, path in (("train", args.train), ("dev", args.dev)):
+            print(f"{part}: {path}", flush=True)
+            parts[part] = collect(model, data.read(path)[:args.limit])
         flat = {f"{part}/{k}": v for part, columns in parts.items() for k, v in columns.items()}
         np.savez(cache, layers=np.asarray(model.layers), heads=model.heads, **flat)
         del model
+    else:
+        print(f"using the passes cached in {cache} (delete it to run the model again)", flush=True)
     stored = np.load(cache)
     arrays = {}
     for part in ("train", "dev"):

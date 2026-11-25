@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -6,6 +7,7 @@ import pytest
 
 from jevidence import data
 from jevidence.metrics import marked_units
+from jevidence.segment import segment
 
 DATA = Path(os.environ.get("JEVIDENCE_DATA", Path(__file__).resolve().parents[1] / "data"))
 
@@ -81,6 +83,65 @@ def test_command_line_help(capsys, monkeypatch):
     with pytest.raises(SystemExit) as stop:
         data.main()
     assert stop.value.code == 0 and "--download" in capsys.readouterr().out
+
+
+def test_read_splits_rows_at_newlines_only(tmp_path):
+    # U+2028 and U+0085 are line breaks for str.splitlines, but may occur inside JSON strings.
+    options = [{"key": "a", "text": "A."}, {"key": "b", "text": "B."}]
+    row = {"id": "x", "question": "Q?", "options": options, "units": ["One line. ", "Two\x85."]}
+    (tmp_path / "q.jsonl").write_text(json.dumps(row, ensure_ascii=False) + "\n", encoding="utf-8")
+    (q,) = data.read(tmp_path / "q.jsonl")
+    assert q.units == ("One line. ", "Two\x85.")
+
+
+def test_training_download_uses_the_pinned_revision_and_checks_the_files(capsys, monkeypatch,
+                                                                         tmp_path):
+    content = {"train.jsonl": b'{"id": "train-1"}\n', "dev.jsonl": b'{"id": "dev-1"}\n',
+               "README.md": b"# Training data\n"}
+    calls = []
+
+    def fake_download(repo, filename, repo_type, revision, local_dir):
+        calls.append((repo, filename, repo_type, revision))
+        path = Path(local_dir) / filename
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(content[Path(filename).name])
+        return str(path)
+
+    monkeypatch.setattr("huggingface_hub.hf_hub_download", fake_download)
+    sums = {name: hashlib.sha256(content[name]).hexdigest() for name in ("train.jsonl", "dev.jsonl")}
+    monkeypatch.setattr(data, "TRAINING_SHA256", sums)
+    monkeypatch.setattr("sys.argv", ["python -m jevidence.data", str(tmp_path), "--download",
+                                     "--training"])
+    assert data.main() == 0
+    assert {c[1] for c in calls} == {"training/train.jsonl", "training/dev.jsonl",
+                                     "training/README.md"}
+    assert all(c[0] == data.DATA_REPO and c[2] == "dataset" and c[3] == data.DATA_REVISION
+               for c in calls)
+    assert "ok      training/train.jsonl" in capsys.readouterr().out
+    # A changed file fails the check.
+    (tmp_path / "training" / "dev.jsonl").write_bytes(b'{"id": "dev-2"}\n')
+    monkeypatch.setattr("sys.argv", ["python -m jevidence.data", str(tmp_path), "--training"])
+    assert data.main() == 1
+    assert "FAILED  training/dev.jsonl: sha256" in capsys.readouterr().out
+
+
+@pytest.mark.skipif(not (DATA / "training" / "train.jsonl").exists(),
+                    reason="training data not downloaded")
+def test_released_training_files():
+    assert data.verify_training(DATA) == 0
+    documents = {}
+    for name, n in (("train", 44747), ("dev", 2320)):
+        questions = data.read(DATA / "training" / f"{name}.jsonl")
+        assert len(questions) == n
+        for q in questions:
+            assert 2 <= len(q.options) <= 16
+            assert q.answer in [o.key for o in q.options] and not q.evidence
+            assert list(q.units) == segment(q.context)
+        # Two data sources; the selection criterion averages over them.
+        assert len({q.dataset for q in questions}) == 2
+        documents[name] = {q.document_id for q in questions}
+    # No document is in both files.
+    assert not documents["train"] & documents["dev"]
 
 
 def test_a_failed_download_prints_one_line(capsys, monkeypatch, tmp_path):

@@ -20,7 +20,7 @@ Read `README.md` first. This file is the map, the commands, the costs and the ru
 | - | `probes/<model>.json` | one released probe per model (K, H and weights); files with `"runnable": false` are weights only | App. A.1 |
 | - | `scripts/evaluate.py` | runs a model on datasets, writes per-question records and metrics | |
 | - | `scripts/reproduce_table.py` | compares records with `expected/<model>.json`, pass/fail per cell | |
-| - | `scripts/fit_probe.py` | the fitting recipe for your own questions (needs a GPU) | App. A.1 |
+| - | `scripts/fit_probe.py` | the fitting recipe, on the released training questions or your own (needs a GPU) | App. A.1 |
 | - | `data/fetch_multirc.py` | rebuilds the MultiRC text from the original release for the fallback form | |
 
 ## Commands
@@ -32,6 +32,7 @@ JEVIDENCE_DATA=data JEVIDENCE_DOWNLOAD=1 python -m pytest # also: released units
 python -m jevidence.data data --download                  # get and verify the data bundle from Hugging Face; the
                                                           # dataset is private for now (needs `hf auth login`)
 python -m jevidence.data data                             # verify the evaluation files (exit 1 on mismatch)
+python -m jevidence.data data --download --training       # the 44,747 + 2,320 training questions, data/training/
 python data/fetch_multirc.py data                         # only if MultiRC came in the fallback form (data/README.md)
 python scripts/evaluate.py --model qwen3.5-4b --dataset multirc --limit 5      # GPU smoke test, ~1 min
 python scripts/evaluate.py --model qwen3.5-4b                                  # all datasets
@@ -56,6 +57,10 @@ stored per-question records (no GPU).
 
 Times exclude model loading (1-3 minutes from a local disk). Split long runs by `--dataset`; one job per dataset is
 the simplest way to parallelize leave-one-out. Run models only on a GPU machine or job, never on a shared login node.
+
+`scripts/fit_probe.py` on all 47,067 training questions, estimated from 400 to 800 timed questions on one H200:
+about 6.6 h (`qwen3.5-4b`), 6.1 h (`gemma4-12b`), 12.3 h (`gemma4-31b`) and 16.5 h (`qwen3.6-27b`). `--limit N` uses
+the first N questions of each file (the files are in random order).
 
 ## Invariants (changing any of these changes the numbers)
 
@@ -141,4 +146,5 @@ base LLMs' (identical token ids on all 3,279 questions).
 
 A probe file names the model (`hf_id`, `revision`), its global-attention `layers`, `heads` (H), `window` (K) and 2H
 weights `theta`. `Jevidence` refuses a probe whose layers or head count do not match the model. New probes come from
-`scripts/fit_probe.py`, which needs your own training and development questions.
+`scripts/fit_probe.py`, on the released training questions (`data/training/`) or your own. A refit is close to, not
+identical with, a released probe; `training/README.md` in the dataset says why.

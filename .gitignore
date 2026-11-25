@@ -12,3 +12,5 @@ data/texts/
 data/originals/
 data/SHA256SUMS
 data/FALLBACK.md
+data/training/
+data/.cache/

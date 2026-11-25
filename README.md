@@ -15,6 +15,7 @@
   <a href="#quick-start">Quick start</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#reproduce-the-paper">Reproduce the paper</a> ·
+  <a href="#fit-your-own-probe">Fit your own probe</a> ·
   <a href="#models">Models</a> ·
   <a href="#data">Data</a> ·
   <a href="#citation">Citation</a>
@@ -44,8 +45,9 @@ pip install -e ".[test]"                                                       #
 python -m pytest                                                               # checks the install: under a minute, no GPU
 ```
 
-The last command should end with `61 passed, 7 skipped`. The 7 skipped tests need the evaluation data
-([Reproduce the paper](#reproduce-the-paper), step 1).
+The last command should end with `63 passed, 8 skipped`. The skipped tests need the evaluation data
+([Reproduce the paper](#reproduce-the-paper), step 1) or the training data
+([Fit your own probe](#fit-your-own-probe)).
 
 The first GPU run compiles a small helper for PyTorch. This needs a C compiler and the Python development headers
 (`python3-dev` on Debian and Ubuntu, `python3-devel` on Red Hat).
@@ -242,6 +244,24 @@ percentage point from the paper's value.
 
 </details>
 
+## Fit your own probe
+
+The probes were fitted on 44,747 training and 2,320 development questions, which are in the same Hugging Face
+dataset. To download them and fit a probe for a model:
+
+```bash
+python -m jevidence.data data --download --training
+python scripts/fit_probe.py --hf-id Qwen/Qwen3.5-4B --revision 851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a \
+    --name my-probe --train data/training/train.jsonl --dev data/training/dev.jsonl --out my-probe.json
+```
+
+A full fit costs about nine forward passes per question: on one H200, an estimated 6 hours for `qwen3.5-4b` and
+`gemma4-12b`, 12 for `gemma4-31b` and 16 for `qwen3.6-27b`. Add `--limit 1000` to try it on the first 1,000
+questions of each file.
+
+The released probes were fitted with the research code, so a refit comes close to them but does not match them
+exactly (`data/training/README.md` says why).
+
 ## Models
 
 Jevidence needs one probe per model. Eight models are ready to use; four more have probe weights only.
@@ -312,12 +332,13 @@ Everything is in one Hugging Face dataset,
 | Folder | Contents |
 |---|---|
 | `eval/` | the seven evaluation datasets: 3,279 questions with human-marked evidence |
-| `training/` | the data used to fit the probes. Not uploaded yet. <!-- TODO(data): upload the training data --> |
+| `training/` | the 44,747 training and 2,320 development questions the probes were fitted on |
 
-The format of the evaluation files is described in [`data/README.md`](data/README.md).
+The format of the evaluation files is described in [`data/README.md`](data/README.md). The training files use
+the same format without the evidence fields; `training/README.md` in the dataset describes them.
 
 This repository does not include the paper's other attribution baselines, its figures or its latency study.
-[`scripts/fit_probe.py`](scripts/fit_probe.py) fits a probe on your own questions.
+[`scripts/fit_probe.py`](scripts/fit_probe.py) fits a probe on the training questions or on your own.
 
 ## Repository
 
