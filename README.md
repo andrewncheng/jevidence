@@ -267,7 +267,8 @@ none. For these two models, add `--stored-drops data/training/loo/gemma4-12b.jso
 those passes: a full fit then takes an estimated 1.3 and 2.4 hours.
 
 The released probes were fitted with the research code, so a refit comes close to them but does not match them
-exactly (`data/training/README.md` has the details).
+exactly. For `qwen3.5-4b`, a full refit chose the same window and ranks the same unit first as the released probe on
+92% of the development questions with more than one unit (`data/training/README.md` has the details).
 
 ## Models
 
