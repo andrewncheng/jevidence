@@ -38,7 +38,7 @@ from .prompt import Option
 
 # Where the data bundle is hosted: a Hugging Face dataset, pinned to one revision.
 DATA_REPO = "andrewcheng12/jevidence-data"
-DATA_REVISION = "534992e002d2dbc3c6faa75b102e096aad0bed7c"
+DATA_REVISION = "7d7bd57a53f8c03d09cb50c5aa441be0047bbdbb"
 DATA_FILE = "eval/jevidence-data-v1.tar.gz"
 DATASETS = ("multirc", "scifact", "contractnli", "hotpotqa", "finqa", "evidence_inference",
             "conditionalqa")

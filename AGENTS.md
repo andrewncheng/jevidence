@@ -58,8 +58,9 @@ stored per-question records (no GPU).
 Times exclude model loading (1-3 minutes from a local disk). Split long runs by `--dataset`; one job per dataset is
 the simplest way to parallelize leave-one-out. Run models only on a GPU machine or job, never on a shared login node.
 
-`scripts/fit_probe.py` on all 47,067 training questions, estimated from 400 to 800 timed questions on one H200:
-about 6.6 h (`qwen3.5-4b`), 6.1 h (`gemma4-12b`), 12.3 h (`gemma4-31b`) and 16.5 h (`qwen3.6-27b`).
+`scripts/fit_probe.py` on all 47,067 training questions, on one H200: 6.9 h for `qwen3.5-4b` (one full run, split
+over nine jobs; estimate 6.6 h); estimated from 400 timed questions, 6.1 h (`gemma4-12b`), 12.3 h (`gemma4-31b`) and
+16.5 h (`qwen3.6-27b`). The ten fits after the passes take under a minute.
 `--train-limit N` and `--dev-limit N` use only the first N questions of the `--train` and `--dev` files (both files
 are in random order). The cache `<out>.cache.npz` is reused only for the same model and the same questions.
 

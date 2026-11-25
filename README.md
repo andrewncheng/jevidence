@@ -258,12 +258,13 @@ python scripts/fit_probe.py --hf-id Qwen/Qwen3.5-4B --revision 851bf6e806efd8d0a
     --name my-probe --train data/training/train.jsonl --dev data/training/dev.jsonl --out my-probe.json
 ```
 
-A full fit costs about nine forward passes per question: on one H200, an estimated 6 hours for `qwen3.5-4b` and
-`gemma4-12b`, 12 for `gemma4-31b` and 16 for `qwen3.6-27b`. To try it quickly, add
+A full fit costs about nine forward passes per question. On one H200 it took 7 hours for `qwen3.5-4b`; we estimate
+6 for `gemma4-12b`, 12 for `gemma4-31b` and 16 for `qwen3.6-27b`. To try it quickly, add
 `--train-limit 1000 --dev-limit 200`, which uses only the first 1,000 training and 200 development questions.
 
 The released probes were fitted with the research code, so a refit comes close to them but does not match them
-exactly (`data/training/README.md` says why).
+exactly. For `qwen3.5-4b`, a full refit ranks the same unit first as the released probe on 88% of the development
+questions with more than one unit (`data/training/README.md` has the details).
 
 ## Models
 
