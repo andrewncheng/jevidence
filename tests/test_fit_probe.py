@@ -1,9 +1,12 @@
 import importlib.util
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
+import torch
 
+from jevidence import data
 from jevidence.probe import Probe
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "fit_probe.py"
@@ -60,3 +63,34 @@ def test_the_cache_is_reused_only_for_the_same_model_and_questions(tmp_path, mon
     assert script.main() == 0
     probe = Probe.load(out)
     assert probe.heads == 2 and probe.layers == (3,) and probe.window in script.WINDOWS
+
+
+class StubModel:
+    """Stands in for DecisionModel: fixed probabilities, counts the leave-one-out calls."""
+
+    def __init__(self):
+        self.leave_one_out_calls = []
+
+    def run(self, question, options, units, positions):
+        return SimpleNamespace(probs=np.asarray([0.7, 0.3]),
+                               attention=torch.ones(positions, len(units), 2))
+
+    def leave_one_out(self, question, options, units, probs):
+        self.leave_one_out_calls.append(len(units))
+        return np.zeros(len(units))
+
+
+def test_stored_drops_replace_only_the_matching_questions(tmp_path):
+    script = fit_probe()
+    write_questions(tmp_path / "q.jsonl", "q", 4)
+    questions = data.read(tmp_path / "q.jsonl")
+    sizes = [len(q.units) for q in questions]
+    stored = {"q-0": {"answer": 0, "drops": [0.5] * sizes[0]},
+              # Another decision, or another number of units: computed again.
+              "q-1": {"answer": 1, "drops": [0.5] * sizes[1]},
+              "q-2": {"answer": 0, "drops": [0.5] * (sizes[2] + 1)}}
+    model = StubModel()
+    arrays = script.collect(model, questions, stored)
+    assert model.leave_one_out_calls == sizes[1:]
+    assert arrays["drops"][:sizes[0]].tolist() == [0.5] * sizes[0]
+    assert not arrays["drops"][sizes[0]:].any()

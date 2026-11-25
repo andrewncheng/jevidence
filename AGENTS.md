@@ -63,6 +63,8 @@ over nine jobs; estimate 6.6 h); estimated from 400 timed questions, 6.1 h (`gem
 16.5 h (`qwen3.6-27b`). The ten fits after the passes take under a minute.
 `--train-limit N` and `--dev-limit N` use only the first N questions of the `--train` and `--dev` files (both files
 are in random order). The cache `<out>.cache.npz` is reused only for the same model and the same questions.
+`--stored-drops data/training/loo/<model>.json` (`gemma4-12b`, `gemma4-31b` only) reuses our stored leave-one-out drops
+for the 40,830 questions whose prompt and units equal the research input: an estimated 1.3 h and 2.4 h for a full fit.
 
 ## Invariants (changing any of these changes the numbers)
 
@@ -78,9 +80,10 @@ are in random order). The cache `<out>.cache.npz` is reused only for the same mo
   SDPA function, so it is not thread-safe; the transformers internals it relies on are listed in `attention.py` and
   `model.py`.
 - **Exact prompt.** System message and JSON payload as in `prompt.py` (`json.dumps(..., ensure_ascii=False)`, keys in
-  the order evidence, criterion, options; option descriptions `"<key>: <text>"`; letters A, B, ...), rendered by the
-  model's own chat template with `add_generation_prompt=True, enable_thinking=False`, tokenized without added special
-  tokens. Yes/no questions list `true` before `false`.
+  the order evidence, criterion, options; option descriptions `"<key>: <text>"`, or an option's own `description`,
+  which only the training files use; letters A, B, ...), rendered by the model's own chat template with
+  `add_generation_prompt=True, enable_thinking=False`, tokenized without added special tokens. Yes/no questions list
+  `true` before `false`.
 - **Unit order is context order**, and the units tile the context (`"".join(units) == context`).
 - **Tokens of a unit** (`prompt.deletion_spans`): the characters that deleting the unit removes from the prompt, placed
   after the longest common prefix of the full and the shortened prompt. For about a quarter of the units this is the

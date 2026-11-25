@@ -3,9 +3,9 @@ r"""Fit a Jevidence probe (paper, Section 2 and Appendix A.1).
 The released probes were fitted with the research code on 44,747 training and 2,320 development
 questions. Those questions are in the Hugging Face dataset (python -m jevidence.data data --download
 --training). A refit with this script comes close to a released probe but does not match it
-exactly: jevidence.fit re-implements the research trainer, and for most of these questions the
-package's prompt or units differ from the research pipeline's (data/training/README.md).
-expected/ holds the numbers the released probes give.
+exactly: jevidence.fit re-implements the research trainer, and the units of the questions with a
+JSON context differ from the research pipeline's (data/training/README.md). expected/ holds the
+numbers the released probes give.
 
 Input: two JSONL files of questions in the format of the evaluation sets (id, question, options,
 units; "dataset" names the data source, and the selection criterion averages over sources). No
@@ -15,6 +15,10 @@ question the script runs one decision pass (attention at T, ..., T-15) and one p
 {1, 3, 5, 6, 7, 8, 9, 11, 13, 15} and keeps the K with the highest criterion on the development
 questions. To try it quickly, --train-limit N and --dev-limit N use only the first N questions of
 the --train and the --dev file.
+
+--stored-drops takes leave-one-out drops already computed for the same model
+(data/training/loo/<model>.json, for gemma4-12b and gemma4-31b). A question found there, with the
+same decision and number of units, skips its leave-one-out passes; the others are computed.
 
 The cache holds the passes of exactly the questions it was built from (their ids, with the model
 and revision). A run with other questions, for example another limit, stops instead of reusing it.
@@ -43,14 +47,18 @@ from jevidence.probe import Probe, features
 WINDOWS = (1, 3, 5, 6, 7, 8, 9, 11, 13, 15)
 
 
-def collect(model: DecisionModel, questions: list[data.Question]) -> dict[str, np.ndarray]:
+def collect(model: DecisionModel, questions: list[data.Question],
+            stored: dict | None = None) -> dict[str, np.ndarray]:
     """Run the decision pass and leave-one-out on every question.
+
+    `stored` maps question ids to {"answer", "drops"} computed before for this model; a question
+    found there, with the same decision and as many drops as units, reuses them.
 
     Returns, over all units of all questions, the attention [units, 16, H] at T, ..., T-15 and the
     leave-one-out drops [units], plus the units per question ("sizes"), the data source of each
     question ("groups") and the question ids ("ids").
     """
-    attention, drops = [], []
+    attention, drops, reused = [], [], 0
     # Seconds spent in the decision passes and in the leave-one-out passes.
     seconds = {"decision": 0.0, "leave-one-out": 0.0}
     for i, q in enumerate(questions):
@@ -59,13 +67,20 @@ def collect(model: DecisionModel, questions: list[data.Question]) -> dict[str, n
         # [positions, m, H] -> [m, positions, H], so that the units of all questions stack.
         attention.append(out.attention.permute(1, 0, 2).cpu().numpy())
         middle = time.perf_counter()
-        drops.append(model.leave_one_out(q.question, q.options, q.units, out.probs))
+        known = (stored or {}).get(q.id)
+        if (known is not None and known["answer"] == int(np.argmax(out.probs))
+                and len(known["drops"]) == len(q.units)):
+            drops.append(np.asarray(known["drops"], dtype=np.float64))
+            reused += 1
+        else:
+            drops.append(model.leave_one_out(q.question, q.options, q.units, out.probs))
         seconds["decision"] += middle - start
         seconds["leave-one-out"] += time.perf_counter() - middle
         if (i + 1) % 500 == 0:
             print(f"  {i + 1}/{len(questions)}", flush=True)
     per_question = ", ".join(f"{k} {v / max(1, len(questions)):.3f} s" for k, v in seconds.items())
-    print(f"  {len(questions)} questions; per question: {per_question}", flush=True)
+    print(f"  {len(questions)} questions ({reused} with stored drops); per question: {per_question}",
+          flush=True)
     sources = sorted({q.dataset for q in questions})
     return {"attention": np.concatenate(attention), "drops": np.concatenate(drops),
             "sizes": np.asarray([len(q.units) for q in questions]),
@@ -98,7 +113,18 @@ def main() -> int:
                     help="use only the first N questions of the --train file (default: all)")
     ap.add_argument("--dev-limit", type=int, default=None, metavar="N",
                     help="use only the first N questions of the --dev file (default: all)")
+    ap.add_argument("--stored-drops", default=None, metavar="FILE",
+                    help="leave-one-out drops stored for this model (data/training/loo/<model>.json)")
     args = ap.parse_args()
+
+    stored = None
+    if args.stored_drops:
+        spec = json.loads(Path(args.stored_drops).read_text())
+        if (spec["hf_id"], spec["revision"]) != (args.hf_id, args.revision):
+            print(f"{args.stored_drops} holds drops of {spec['hf_id']}@{spec['revision']}, not of "
+                  f"{args.hf_id}@{args.revision}", file=sys.stderr)
+            return 1
+        stored = spec["questions"]
 
     questions = {"train": data.read(args.train)[:args.train_limit],
                  "dev": data.read(args.dev)[:args.dev_limit]}
@@ -121,7 +147,7 @@ def main() -> int:
         parts = {}
         for part, qs in questions.items():
             print(f"{part}: {len(qs)} questions", flush=True)
-            parts[part] = collect(model, qs)
+            parts[part] = collect(model, qs, stored)
         flat = {f"{part}/{k}": v for part, columns in parts.items() for k, v in columns.items()}
         np.savez(cache, layers=np.asarray(model.layers), heads=model.heads, model=model_id, **flat)
         del model

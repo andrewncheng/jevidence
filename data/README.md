@@ -47,6 +47,7 @@ One JSON object per line:
 | `dataset` | one of the seven names above |
 | `question` | the decision question shown to the model (the `criterion` of the prompt) |
 | `options` | `[{"key", "text"}]` in prompt order; the model reads option *i* as letter *i* with the description `"<key>: <text>"` |
+| `options[].description` | optional (only in the training files): a string the model reads instead of `"<key>: <text>"` |
 | `answer` | the key of the correct option (never shown to the model) |
 | `units` | the context cut into units by `jevidence.segment`; `"".join(units)` is the context, unit order is context order |
 | `evidence` | indices of the marked units (Section 3: a unit is marked if it overlaps an annotated span by at least half the length of the shorter of the two) |

@@ -94,6 +94,15 @@ def test_read_splits_rows_at_newlines_only(tmp_path):
     assert q.units == ("One line. ", "Two\x85.")
 
 
+def test_read_keeps_an_option_description(tmp_path):
+    options = [{"key": "pos", "text": "pos", "description": "pos"}, {"key": "neg", "text": "Neg."}]
+    row = {"id": "x", "question": "Q?", "options": options, "units": ["One. "]}
+    (tmp_path / "q.jsonl").write_text(json.dumps(row) + "\n")
+    (q,) = data.read(tmp_path / "q.jsonl")
+    assert [o.description for o in q.options] == ["pos", None]
+    assert [o.key for o in q.options] == ["pos", "neg"]
+
+
 def test_training_download_uses_the_pinned_revision_and_checks_the_files(capsys, monkeypatch,
                                                                          tmp_path):
     content = {"train.jsonl": b'{"id": "train-1"}\n', "dev.jsonl": b'{"id": "dev-1"}\n',
@@ -129,10 +138,11 @@ def test_training_download_uses_the_pinned_revision_and_checks_the_files(capsys,
                     reason="training data not downloaded")
 def test_released_training_files():
     assert data.verify_training(DATA) == 0
-    documents = {}
+    documents, units = {}, {}
     for name, n in (("train", 44747), ("dev", 2320)):
         questions = data.read(DATA / "training" / f"{name}.jsonl")
         assert len(questions) == n
+        units.update({q.id: len(q.units) for q in questions})
         for q in questions:
             assert 2 <= len(q.options) <= 16
             assert q.answer in [o.key for o in q.options] and not q.evidence
@@ -142,6 +152,11 @@ def test_released_training_files():
         documents[name] = {q.document_id for q in questions}
     # No document is in both files.
     assert not documents["train"] & documents["dev"]
+    # Stored leave-one-out drops: one per unit.
+    for model in ("gemma4-12b", "gemma4-31b"):
+        stored = json.loads((DATA / "training" / "loo" / f"{model}.json").read_text())
+        assert len(stored["questions"]) == 40830
+        assert all(len(s["drops"]) == units[i] for i, s in stored["questions"].items())
 
 
 def test_a_failed_download_prints_one_line(capsys, monkeypatch, tmp_path):

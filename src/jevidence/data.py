@@ -2,7 +2,8 @@
 checksums, loading.
 
 One JSONL file per dataset, one question per line, with the fields:
-  id, dataset, question, options [{key, text}] (in prompt order), answer (the correct option key),
+  id, dataset, question, options [{key, text}] (in prompt order; an option may also carry a
+  "description", the exact string the model reads), answer (the correct option key),
   units (the context cut into units; "".join(units) is the context), evidence (indices of the
   marked units), evidence_spans (the annotated character spans in the context), document_id (equal
   for questions that share a context; intervals resample it), source (where the question comes
@@ -38,7 +39,7 @@ from .prompt import Option
 
 # Where the data bundle is hosted: a Hugging Face dataset, pinned to one revision.
 DATA_REPO = "andrewcheng12/jevidence-data"
-DATA_REVISION = "7d7bd57a53f8c03d09cb50c5aa441be0047bbdbb"
+DATA_REVISION = "0630a0887108af6823b3fda2a7d3aeb3bc98d52b"
 DATA_FILE = "eval/jevidence-data-v1.tar.gz"
 DATASETS = ("multirc", "scifact", "contractnli", "hotpotqa", "finqa", "evidence_inference",
             "conditionalqa")
@@ -55,12 +56,15 @@ SHA256 = {
     "evidence_inference": "6f89ab29d962e7a3daa095917ce790eb9313b735dbb37a610a3895ab314df714",
     "conditionalqa": "b283ca6bed50de7070a262426bc463df369c1afff2c53f7aab7aab3870b403c8",
 }
-# The training and development questions: the dataset's training/ folder, downloaded to
-# <data_dir>/training/ (44,747 and 2,320 questions).
+# The training and development questions (44,747 and 2,320), and the leave-one-out drops stored for
+# two models (scripts/fit_probe.py --stored-drops): the dataset's training/ folder, downloaded to
+# <data_dir>/training/.
 TRAINING_DIR = "training"
 TRAINING_SHA256 = {
-    "train.jsonl": "fbd4c6f8b4f0f006be342f331a96ede839268bdeea5e4c41132948e401627916",
-    "dev.jsonl": "dd2ee48e05f8c66bce9ddaba615e83c28e8b21bac323bcfd39d8931de1f75c16",
+    "train.jsonl": "ee3383e791d73f05623e9b1780183564b5a100d17adc1ed4a1c43147f84c353e",
+    "dev.jsonl": "67cb63ef35b5c91c2f3f7bb9d18666444eb78c71f4c2a5234bf8ea48567acec3",
+    "loo/gemma4-12b.json": "b7c36cd1ab323d3399a21fb244cc4809428bcd061bfd9fec4bc1b065f8970bd8",
+    "loo/gemma4-31b.json": "65c5599134eccd8ac411e82a92a2c769269fc7ce1dce173c5f29f818a61e164a",
 }
 
 
@@ -172,7 +176,8 @@ def read(path: str | Path) -> list[Question]:
         r = json.loads(line)
         out.append(Question(
             id=r["id"], dataset=r.get("dataset", ""), question=r["question"],
-            options=tuple(Option(o["key"], o["text"]) for o in r["options"]),
+            options=tuple(Option(o["key"], o["text"], o.get("description"))
+                          for o in r["options"]),
             answer=r.get("answer", ""), units=tuple(r["units"]),
             evidence=tuple(r.get("evidence", ())),
             evidence_spans=tuple(tuple(s) for s in r.get("evidence_spans", ())),
@@ -195,7 +200,7 @@ def download(data_dir: str | Path) -> None:
 
 
 def download_training(data_dir: str | Path) -> None:
-    """Download the training and development questions and their README into data_dir/training/."""
+    """Download the training files (questions, stored drops, README) into data_dir/training/."""
     from huggingface_hub import hf_hub_download
 
     for name in (*TRAINING_SHA256, "README.md"):

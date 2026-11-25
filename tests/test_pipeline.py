@@ -55,6 +55,17 @@ def test_one_question_end_to_end():
     assert result.top(1) == [int(np.argmax(result.scores))]
 
 
+def test_an_option_description_changes_the_prompt_not_the_keys():
+    jev = tiny_jevidence()
+    described = [Option("true", "Yes.", "Yes, it is."), Option("false", "No.", "No, it is not.")]
+    result = jev(QUESTION, described, CONTEXT)
+    assert result.decision in ("true", "false")
+    prompt = render(jev.decision_model.tokenizer, QUESTION, described, CONTEXT)
+    assert '"description": "Yes, it is."' in prompt and "true: Yes." not in prompt
+    want_probs = option_probs_from_logits(jev, prompt)
+    np.testing.assert_allclose(result.probs, want_probs, atol=1e-5)
+
+
 def test_leave_one_out_drops():
     jev = tiny_jevidence()
     units = ["The sky is blue. ", "Grass is green.\n", "Water is wet."]

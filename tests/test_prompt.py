@@ -42,6 +42,18 @@ def test_options_as_dicts_pairs_or_options_give_the_same_prompt():
         render(tok, "Q?", [{"key": "true"}, {"key": "false"}], "Context.")
 
 
+def test_an_option_description_is_shown_verbatim():
+    options = [Option("positive", "positive", "positive"), Option("neg", "Negative.")]
+    _, user = messages("Q?", options, "C.")
+    shown = [o["description"] for o in json.loads(user["content"])["options"]]
+    assert shown == ["positive", "neg: Negative."]
+    # The same from a data-file dict; without "description" nothing changes.
+    as_dicts = [{"key": "positive", "text": "positive", "description": "positive"},
+                {"key": "neg", "text": "Negative."}]
+    assert messages("Q?", as_dicts, "C.") == messages("Q?", options, "C.")
+    assert messages("Q?", OPTIONS, "C.") == messages("Q?", [tuple(o[:2]) for o in OPTIONS], "C.")
+
+
 def test_deleting_every_unit_leaves_the_empty_marker():
     assert context_without(["Only unit."], 0) == "(no evidence)"
     assert context_without(["A b. ", "C d."], 0) == "C d."

@@ -29,12 +29,18 @@ EMPTY_CONTEXT = "(no evidence)"  # what the model reads when every unit is delet
 class Option(NamedTuple):
     key: str    # e.g. "true", "supports", "value_2"
     text: str   # what the option means; the model reads "<key>: <text>"
+    # Optional: the exact string the model reads instead of "<key>: <text>". The training questions
+    # use it where the research prompt showed an option in another form.
+    description: str | None = None
 
 
 def as_option(option) -> Option:
-    """Turn an Option, a (key, text) pair or a {"key", "text"} dict (data files) into an Option."""
+    """Turn an Option, a (key, text) pair or a {"key", "text"} dict (data files; it may also have
+    a "description") into an Option."""
+    if isinstance(option, Option):
+        return option
     if isinstance(option, dict) and {"key", "text"} <= option.keys():
-        return Option(option["key"], option["text"])
+        return Option(option["key"], option["text"], option.get("description"))
     if isinstance(option, (tuple, list)) and len(option) == 2:
         return Option(*option)
     raise TypeError(f"an option is an Option, a (key, text) pair or a {{'key', 'text'}} dict, "
@@ -52,8 +58,13 @@ def messages(question: str, options: list[Option], context: str) -> list[dict]:
     """Build the two chat messages: the fixed instruction and the JSON object."""
     if not 2 <= len(options) <= len(LETTERS):
         raise ValueError(f"need 2 to {len(LETTERS)} options, got {len(options)}")
-    lettered = [{"letter": LETTERS[i], "description": f"{key}: {text}"}
-                for i, (key, text) in enumerate(map(as_option, options))]
+    lettered = []
+    for i, option in enumerate(map(as_option, options)):
+        # "<key>: <text>", unless the option gives its own description.
+        shown = option.description
+        if shown is None:
+            shown = f"{option.key}: {option.text}"
+        lettered.append({"letter": LETTERS[i], "description": shown})
     payload = {"evidence": context, "criterion": question, "options": lettered}
     return [{"role": "system", "content": SYSTEM},
             {"role": "user", "content": json.dumps(payload, ensure_ascii=False)}]
