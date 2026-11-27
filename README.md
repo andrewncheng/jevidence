@@ -266,10 +266,19 @@ We stored the leave-one-out drops of `gemma4-12b` and `gemma4-31b` for 40,830 of
 none. For these two models, add `--stored-drops data/training/loo/gemma4-12b.json` (or `gemma4-31b.json`) to skip
 those passes: a full fit then takes an estimated 1.3 and 2.4 hours.
 
-The released probes were fitted with the research code, so a refit does not match them exactly. For `qwen3.5-4b`,
-a full refit chose the same window and ranks the same unit first as the released probe on 92% of the development
-questions with more than one unit (`data/training/README.md` has the details). On the seven evaluation datasets its
-Hit@1 is 71.0, against 73.3 for the released probe on the same GPU.
+The released probes were fitted with the research code, so a refit does not match them exactly, and the fit has many
+near-equivalent solutions, so two refits do not match each other either. We refitted four models 20 times each, with
+rounding-level noise added to the training features, and scored every refit on the seven evaluation datasets:
+
+| Model | Released probe, Hit@1 | Refits, Hit@1 (mean ± SD) |
+|---|---|---|
+| `gemma4-12b` | 89.0 | 88.8 ± 0.9 |
+| `jeff-1.1-qwen-4b` | 88.8 | 88.6 ± 0.7 |
+| `qwen3.6-27b` | 77.9 | 80.3 ± 0.6 |
+| `qwen3.5-4b` | 73.8 | 71.0 ± 1.6 |
+
+Recall@5 and AUROC of the refits are within about one point of the released probe on all four models. The released
+`qwen3.5-4b` probe scores above the range of its refits, and we have not found the cause.
 
 ## Models
 
