@@ -31,7 +31,7 @@
 A System One model requires three inputs: context (e.g., textual documents), a multiple-choice question, and a set of options. In a single pass, it produces a probability distribution over the set of options. Jevidence augments this output with the relevant context to answer the question while maintaining the efficiencies of System One models. To this end, Jevidence applies a simple linear probe applied to attention features during the same forward pass, assigning a relevance score to each context unit (e.g., sentences, headers, etc.) and returns the highest-scoring units.
 
 
-Code for the paper *Jevidence: Evidence for System One Model Decisions*.
+Code for the paper [*Jevidence: Evidence for System One Model Decisions*](https://arxiv.org/abs/2611.36493).
 
 ## Installation
 
@@ -369,10 +369,11 @@ AGENTS.md               for coding agents: exact settings, costs, and what must 
 ## Citation
 
 ```bibtex
-@article{anonymous2026jevidence,
-  title  = {Jevidence: Evidence for System One Model Decisions},
-  author = {Anonymous},
-  year   = {2026}
+@article{cheng2026jevidence,
+  title = {Jevidence: Evidence for System One Model Decisions},
+  author = {Cheng, Andrew and Geuter, Jonathan and Alvarez-Melis, David and Radhakrishnan, Adityanarayanan},
+  journal = {arXiv preprint arXiv:2611.36493},
+  year = {2026}
 }
 ```
 

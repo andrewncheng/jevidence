@@ -5,10 +5,26 @@ version: 1.0.0
 type: software
 license: MIT
 authors:
-  - name: "Anonymous"
+  - family-names: "Cheng"
+    given-names: "Andrew"
+  - family-names: "Geuter"
+    given-names: "Jonathan"
+  - family-names: "Alvarez-Melis"
+    given-names: "David"
+  - family-names: "Radhakrishnan"
+    given-names: "Adityanarayanan"
 preferred-citation:
   type: article
   title: "Jevidence: Evidence for System One Model Decisions"
   authors:
-    - name: "Anonymous"
+    - family-names: "Cheng"
+      given-names: "Andrew"
+    - family-names: "Geuter"
+      given-names: "Jonathan"
+    - family-names: "Alvarez-Melis"
+      given-names: "David"
+    - family-names: "Radhakrishnan"
+      given-names: "Adityanarayanan"
   year: 2026
+  journal: "arXiv preprint arXiv:2611.36493"
+  url: "https://arxiv.org/abs/2611.36493"
