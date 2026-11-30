@@ -173,9 +173,6 @@ python -m jevidence.data data --download
 
 This downloads the seven evaluation datasets (3,279 questions) into `data/` and checks every file.
 
-> **Private for now.** The evaluation data is in a private Hugging Face dataset (see [Data](#data)). Until it is
-> public, this command needs a Hugging Face login with access to it: run `hf auth login` once first.
-
 **Step 2. Score every question.**
 
 ```bash
@@ -344,7 +341,7 @@ The prompt format and the cap of 16 options come from the Jeff 1.1 models, whose
 ## Data
 
 All data is in one Hugging Face dataset,
-[andrewcheng12/jevidence-data](https://huggingface.co/datasets/andrewcheng12/jevidence-data) (private for now).
+[andrewcheng12/jevidence-data](https://huggingface.co/datasets/andrewcheng12/jevidence-data).
 
 | Folder | Contents | Used to |
 |---|---|---|

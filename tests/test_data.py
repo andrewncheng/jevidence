@@ -168,4 +168,4 @@ def test_a_failed_download_prints_one_line(capsys, monkeypatch, tmp_path):
     assert data.main() == 1
     err = capsys.readouterr().err
     assert err.count("\n") == 1 and "download failed: 401 Client Error" in err
-    assert "hf auth login" in err and "Traceback" not in err
+    assert "see data/README.md" in err and "Traceback" not in err

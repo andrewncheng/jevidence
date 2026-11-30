@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "jevidence"
 version = "1.0.0"
-description = "Fast evidence localization for System One decision models: one score per context unit from the decision's own forward pass."
+description = "Evidence for System One model decisions: one score per context unit from the decision's own forward pass."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.12"

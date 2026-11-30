@@ -39,7 +39,7 @@ from .prompt import Option
 
 # Where the data bundle is hosted: a Hugging Face dataset, pinned to one revision.
 DATA_REPO = "andrewcheng12/jevidence-data"
-DATA_REVISION = "b8c0d4db8676d6312a7ad7e27322d00c8ba76b43"
+DATA_REVISION = "352dd104d8a62d9baa68f04c25db2dbab5376c99"
 DATA_FILE = "eval/jevidence-data-v1.tar.gz"
 DATASETS = ("multirc", "scifact", "contractnli", "hotpotqa", "finqa", "evidence_inference",
             "conditionalqa")
@@ -186,10 +186,7 @@ def read(path: str | Path) -> list[Question]:
 
 
 def download(data_dir: str | Path) -> None:
-    """Download the data bundle from Hugging Face and unpack it into `data_dir`.
-
-    While the dataset is private this needs a Hugging Face login with access (`hf auth login`).
-    """
+    """Download the data bundle from Hugging Face and unpack it into `data_dir`."""
     from huggingface_hub import hf_hub_download
 
     root = Path(data_dir)
@@ -248,9 +245,7 @@ def main() -> int:
             # One line, whatever went wrong (no access, no network, a damaged archive).
             text = str(error).strip()
             reason = text.splitlines()[0] if text else type(error).__name__
-            print(f"download failed: {reason}; the dataset {DATA_REPO} is private for now, so run "
-                  "`hf auth login` with an account that has access (see data/README.md)",
-                  file=sys.stderr)
+            print(f"download failed: {reason}; see data/README.md", file=sys.stderr)
             return 1
     if args.training:
         return verify_training(args.data_dir)

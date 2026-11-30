@@ -29,8 +29,7 @@ Read `README.md` first. This file is the map, the commands, the costs and the ru
 pip install --extra-index-url https://download.pytorch.org/whl/cu130 -e ".[test]"
 python -m pytest                                          # CPU, under a minute; data/tokenizer tests skip if absent
 JEVIDENCE_DATA=data JEVIDENCE_DOWNLOAD=1 python -m pytest # also: released units, overlap rule, reference token ids
-python -m jevidence.data data --download                  # get and verify the data bundle from Hugging Face; the
-                                                          # dataset is private for now (needs `hf auth login`)
+python -m jevidence.data data --download                  # get and verify the data bundle from Hugging Face
 python -m jevidence.data data                             # verify the evaluation files (exit 1 on mismatch)
 python -m jevidence.data data --download --training       # the 44,747 + 2,320 training questions, data/training/
 python data/fetch_multirc.py data                         # only if MultiRC came in the fallback form (data/README.md)

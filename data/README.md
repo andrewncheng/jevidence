@@ -14,8 +14,7 @@ python -m jevidence.data data --download     # download, unpack into data/, chec
 python -m jevidence.data data                # check the files again at any time
 ```
 
-The dataset is private for now. Until it is public, the download needs an account with access to it: run
-`hf auth login` once before the first command. The manual route does the same thing:
+The manual route does the same thing:
 
 ```bash
 hf download andrewcheng12/jevidence-data eval/jevidence-data-v1.tar.gz --repo-type dataset --local-dir data
