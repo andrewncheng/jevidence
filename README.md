@@ -343,6 +343,11 @@ The prompt format and the cap of 16 options come from the Jeff 1.1 models, whose
 All data is in one Hugging Face dataset,
 [andrewcheng12/jevidence-data](https://huggingface.co/datasets/andrewcheng12/jevidence-data).
 
+The paper's results are browsable on Hugging Face: a
+[leaderboard](https://huggingface.co/spaces/andrewcheng12/jevidence-leaderboard) of every method and model, an
+[examples viewer](https://huggingface.co/spaces/andrewcheng12/jevidence-viewer) for all 3,279 questions, and the
+[per-question results](https://huggingface.co/datasets/andrewcheng12/jevidence-results) behind both.
+
 | Folder | Contents | Used to |
 |---|---|---|
 | `eval/` | 3,279 questions from seven datasets, with human-marked evidence | [reproduce the paper](#reproduce-the-paper) |
