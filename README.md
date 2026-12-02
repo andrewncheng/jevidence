@@ -384,4 +384,4 @@ AGENTS.md               for coding agents: exact settings, costs, and what must 
 
 ## License
 
-Code: [MIT](LICENSE). Probe weights: license to be added before release.
+Code and probe weights: [MIT](LICENSE).
