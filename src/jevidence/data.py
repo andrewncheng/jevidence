@@ -38,7 +38,7 @@ from pathlib import Path
 from .prompt import Option
 
 # Where the data bundle is hosted: a Hugging Face dataset, pinned to one revision.
-DATA_REPO = "andrewcheng12/jevidence-data"
+DATA_REPO = "jeff-lab/jevidence-data"
 DATA_REVISION = "352dd104d8a62d9baa68f04c25db2dbab5376c99"
 DATA_FILE = "eval/jevidence-data-v1.tar.gz"
 DATASETS = ("multirc", "scifact", "contractnli", "hotpotqa", "finqa", "evidence_inference",

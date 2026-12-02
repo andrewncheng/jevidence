@@ -6,7 +6,7 @@ least one sentence of the context as evidence. This is what the paper evaluates 
 ## Get the data
 
 The data is hosted on Hugging Face as the dataset
-[andrewcheng12/jevidence-data](https://huggingface.co/datasets/andrewcheng12/jevidence-data), in its `eval/` folder. From the repository
+[jeff-lab/jevidence-data](https://huggingface.co/datasets/jeff-lab/jevidence-data), in its `eval/` folder. From the repository
 root:
 
 ```bash
@@ -17,7 +17,7 @@ python -m jevidence.data data                # check the files again at any time
 The manual route does the same thing:
 
 ```bash
-hf download andrewcheng12/jevidence-data eval/jevidence-data-v1.tar.gz --repo-type dataset --local-dir data
+hf download jeff-lab/jevidence-data eval/jevidence-data-v1.tar.gz --repo-type dataset --local-dir data
 tar -xzf data/eval/jevidence-data-v1.tar.gz -C data
 ```
 
