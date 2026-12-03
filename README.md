@@ -142,7 +142,8 @@ The JSON is sent on a single line (indented here for readability). The probes we
    prompt, just before the model answers.
 3. A linear probe turns that attention into one score per unit: a weighted sum, with one weight per attention
    feature. Each model has its own probe (256 to 768 weights), stored in
-   [`src/jevidence/probes/`](src/jevidence/probes).
+   [`src/jevidence/probes/`](src/jevidence/probes) and mirrored on Hugging Face as
+   [jeff-lab/jevidence-probes](https://huggingface.co/jeff-lab/jevidence-probes).
 
 <details>
 <summary><b>The math</b></summary>
