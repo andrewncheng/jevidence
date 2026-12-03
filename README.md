@@ -23,7 +23,7 @@
 </b></p>
 
 <p align="center">
-  <img src=".github/teaser.svg" width="92%" alt="A question, the model's decision, and the context with its two top-ranked sentences highlighted">
+  <img src=".github/teaser.svg" width="92%" alt="The claim that a drug lowered blood pressure, the model's decision (true, probability 0.9995), and a 13-sentence trial summary in which the two sentences ranked first and second by Jevidence, the blood pressure results, are highlighted with their scores">
 </p>
 
 
@@ -55,7 +55,8 @@ The first GPU run compiles a small helper for PyTorch. This needs a C compiler a
 
 ## Quick start
 
-The notebook [`tutorial.ipynb`](tutorial.ipynb) walks through this example step by step.
+The trial summary in this example is made up. The notebook [`tutorial.ipynb`](tutorial.ipynb) walks through it step
+by step.
 
 ```python
 from jevidence import Jevidence
@@ -64,21 +65,38 @@ jev = Jevidence.load("qwen3.5-4b")    # downloads the model (9 GB) on first use
 
 question = "Claim: the drug lowered blood pressure. Does the document support the claim?"
 options = [("true", "The document supports the claim."), ("false", "The document does not support the claim.")]
-context = ("The trial enrolled 120 adults with hypertension. After eight weeks, systolic blood pressure fell by "
-           "12 mmHg in the drug group.\nThe placebo group showed no change. Side effects were mild.")
+context = (
+    "Background: Many adults with high blood pressure do not reach their target on current medicines.\n"
+    "Methods: We randomly assigned 312 adults aged 50 to 80 to the drug or to a placebo for six months. "
+    "The drug was given as one 20 mg tablet a day. "
+    "The main outcome was the change in systolic blood pressure measured in the clinic.\n"
+    "Results: Mean systolic blood pressure at entry was 149 mmHg in both groups. "
+    "After six months it had fallen by 11 mmHg with the drug and by 2 mmHg with placebo. "
+    "Diastolic pressure fell by 5 mmHg more with the drug than with placebo. "
+    "Body weight and heart rate did not change. "
+    "Ankle swelling was more common with the drug (14% against 5%). "
+    "Nine participants on the drug and four on placebo stopped treatment early.\n"
+    "Limitations: The trial was too short to count strokes or heart attacks. "
+    "Most participants came from two cities.\n"
+    "Funding: A public research grant."
+)
 
 result = jev(question, options, context)
 
-print("decision:", result.decision, result.probs.round(3))
-for j in result.top(2):
-    print(f"{result.scores[j]:9.3f}  {result.units[j]!r}")
+print(f"decision: {result.decision} (p = {result.probs.max():.4f})")
+for j in result.top(3):
+    print(f"[{j}] {result.scores[j]:.2f}  {result.units[j].strip()}")
 ```
 
 ```text
-decision: true [0.999 0.001]
-    3.969  'After eight weeks, systolic blood pressure fell by 12 mmHg in the drug group.\n'
-    1.482  'The placebo group showed no change. '
+decision: true (p = 0.9995)
+[5] 2.71  After six months it had fallen by 11 mmHg with the drug and by 2 mmHg with placebo.
+[6] 0.91  Diastolic pressure fell by 5 mmHg more with the drug than with placebo.
+[4] 0.47  Results: Mean systolic blood pressure at entry was 149 mmHg in both groups.
 ```
+
+The context is cut into 13 units; `[5]` is the index of a unit in `result.units`. This output is from an NVIDIA H200;
+on other GPUs the scores can differ slightly.
 
 **Inputs**
 
@@ -117,7 +135,7 @@ Apply the supplied criterion to the supplied evidence. Choose exactly one listed
 
 user:
 {
-  "evidence": "The trial enrolled 120 adults with hypertension. After eight weeks, systolic blood pressure fell by 12 mmHg in the drug group.\nThe placebo group showed no change. Side effects were mild.",
+  "evidence": "Background: Many adults with high blood pressure do not reach their target on current medicines.\nMethods: ...\nFunding: A public research grant.",
   "criterion": "Claim: the drug lowered blood pressure. Does the document support the claim?",
   "options": [
     {"letter": "A", "description": "true: The document supports the claim."},
@@ -126,7 +144,8 @@ user:
 }
 ```
 
-The JSON is sent on a single line (indented here for readability). The probes were fitted with this exact layout
+The JSON is sent on a single line, with the whole context under `"evidence"`. Here it is indented for readability,
+and `...` stands for the middle of the context. The probes were fitted with this exact layout
 ([`prompt.py`](src/jevidence/prompt.py)).
 
 </details>
