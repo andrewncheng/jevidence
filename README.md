@@ -344,9 +344,9 @@ All data is in one Hugging Face dataset,
 [jeff-lab/jevidence-data](https://huggingface.co/datasets/jeff-lab/jevidence-data).
 
 The paper's results are browsable on Hugging Face: a
-[leaderboard](https://huggingface.co/spaces/andrewcheng12/jevidence-leaderboard) of every method and model, an
-[examples viewer](https://huggingface.co/spaces/andrewcheng12/jevidence-viewer) for all 3,279 questions, and the
-[per-question results](https://huggingface.co/datasets/andrewcheng12/jevidence-results) behind both.
+[leaderboard](https://huggingface.co/spaces/jeff-lab/jevidence-leaderboard) of every method and model, an
+[examples viewer](https://huggingface.co/spaces/jeff-lab/jevidence-viewer) for all 3,279 questions, and the
+[per-question results](https://huggingface.co/datasets/jeff-lab/jevidence-results) behind both.
 
 | Folder | Contents | Used to |
 |---|---|---|
