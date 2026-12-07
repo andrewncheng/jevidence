@@ -1,7 +1,8 @@
 # Evaluation data
 
-Seven public datasets, converted into 3,279 multiple-choice questions. In every question, human annotators marked at
-least one sentence of the context as evidence. This is what the paper evaluates on (Section 3, Appendix A.4).
+The evaluation data is 3,279 multiple-choice questions converted from seven public datasets. In every question, human
+annotators marked at least one sentence of the context as evidence. The paper evaluates on these questions (Section 3,
+Appendix A.4).
 
 ## Get the data
 
@@ -61,9 +62,9 @@ One JSON object per line:
 <summary><b>How each dataset was converted</b></summary>
 <br>
 
-Each original record becomes one decision question with a fixed, dataset-specific template; the context is rebuilt
-as plain text in a fixed layout (one sentence, table row, list item or heading per line where the original divides
-it), so that the segmenter's units line up with the original annotation units:
+Each original record becomes one decision question, built from a fixed template for its dataset. The context is
+rebuilt as plain text with one sentence, table row, list item or heading per line where the original divides it.
+This way the segmenter's units line up with the original annotation units. Each dataset is converted as follows:
 
 - **MultiRC**: the ERASER document's sentences, detokenized, one per line; one proposed answer per question.
 - **SciFact**: the abstract's title and sentences, one per line; claims without a rationale for the abstract are not
@@ -81,10 +82,10 @@ it), so that the segmenter's units line up with the original annotation units:
 - **ConditionalQA**: the gov.uk page as text, one element per line (headings, paragraphs, `- ` list items,
   `| ` table rows); only questions answerable without conditions.
 
-Contexts with more than 64 units have their shortest neighbouring units merged (Appendix A.6); this affects 689
-questions. `corrections.jsonl` (distributed with the files) lists, item by item, the questions whose answer, evidence
-or question text differs from our first conversion of the original release, after the label review described in the
-paper; questions with unresolved label conflicts were removed before release.
+In contexts with more than 64 units, the shortest neighbouring units are merged (Appendix A.6). This affects 689
+questions. After the label review described in the paper, some answers, evidence marks and question texts differ
+from our first conversion of the original release. `corrections.jsonl` (distributed with the files) lists these
+questions one by one. Questions with unresolved label conflicts were removed before release.
 
 </details>
 
@@ -96,21 +97,21 @@ Each dataset comes in one of two forms. Which form each dataset takes, and its l
 listed here before the data is published.
 
 - **Full form**: `<dataset>.jsonl` as described above.
-- **Fallback form** (for a set whose text is not redistributed): `fallback/<dataset>.jsonl` with every field except
-  the text (ids, `source`, options, answer, unit character offsets, evidence, the sha256 of each question and
-  context; rows whose text is shipped carry `question` and `document` inline). The missing text is rebuilt from the
-  original release by `data/fetch_<dataset>.py`, which writes `texts/<dataset>.jsonl`; `jevidence.data` then
-  assembles `<dataset>.jsonl` and accepts it only if it is byte-identical to the full file (same checksum):
+- **Fallback form** (for a set whose text is not redistributed): `fallback/<dataset>.jsonl` has the ids, `source`,
+  options, answer, unit character offsets, evidence, and the sha256 of each question and context, but no text. Rows
+  whose text can be shipped carry `question` and `document` inline. `data/fetch_<dataset>.py` rebuilds the missing
+  text from the original release and writes `texts/<dataset>.jsonl`. `jevidence.data` then assembles
+  `<dataset>.jsonl` and accepts it only if it is byte-identical to the released full file (same checksum):
 
 ```bash
 python data/fetch_multirc.py data      # downloads ERASER's multirc.tar.gz (sha256-checked), writes data/texts/multirc.jsonl
 python -m jevidence.data data          # assembles data/multirc.jsonl from data/fallback/ + data/texts/, verifies everything
 ```
 
-Fetch scripts exist for: **MultiRC** (`data/fetch_multirc.py`). A fetch script for another set needs the original
-release, the set's source ids (`source`), and the context layout and question template described above; it must
-reproduce the released text exactly, which `document_sha256` and `question_sha256` check row by row. Questions
-rewritten during the label review carry their (our) question text in the fallback row; `FALLBACK.md` gives the
-layout rules per set.
+Only MultiRC has a fetch script (`data/fetch_multirc.py`). A fetch script for another set needs the original
+release, the set's source ids (`source`), and the context layout and question template described above. It must
+reproduce the released text exactly; `document_sha256` and `question_sha256` check this row by row. Questions
+rewritten during the label review carry our question text in the fallback row. `FALLBACK.md` gives the layout
+rules for each set.
 
 </details>

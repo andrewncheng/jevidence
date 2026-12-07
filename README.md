@@ -23,7 +23,7 @@
 </b></p>
 
 <p align="center">
-  <img src=".github/teaser.svg" width="92%" alt="The claim that a drug lowered blood pressure, the model's decision (true, probability 0.9995), and a 13-sentence trial summary in which the two sentences ranked first and second by Jevidence, the blood pressure results, are highlighted with their scores">
+  <img src=".github/teaser.svg" width="92%" alt="At the top is a claim that a drug lowered blood pressure. The model decides it is true, with probability 0.9995. Below is a 13-sentence trial summary. The two sentences that Jevidence ranks first and second, the blood pressure results, are highlighted with their scores.">
 </p>
 
 
@@ -235,8 +235,8 @@ qwen3.5-4b: your run against the paper, in percent. A row passes if the two valu
 32 of 32 rows pass. Table written to results/qwen3.5-4b/table.json
 ```
 
-`32 of 32 rows pass` means the paper's numbers for that model are reproduced. The main ones, over all 3,279
-questions (paper, Figure 3 and Appendix B.2):
+`32 of 32 rows pass` means the paper's numbers for that model are reproduced. The main numbers, over all
+3,279 questions, are below (paper, Figure 3 and Appendix B.2):
 
 | Model | Jevidence Hit@1 | Leave-one-out Hit@1 |
 |---|---:|---:|
@@ -283,8 +283,8 @@ We stored the leave-one-out drops of `gemma4-12b` and `gemma4-31b` for 40,830 of
 none. For these two models, add `--stored-drops data/training/loo/gemma4-12b.json` (or `gemma4-31b.json`) to skip
 those passes: a full fit then takes an estimated 1.3 and 2.4 hours.
 
-The released probes were fitted with the research code, so a refit does not match them exactly, and the fit has many
-near-equivalent solutions, so two refits do not match each other either. We refitted four models 20 times each, with
+A refit does not match a released probe exactly, because the released probes were fitted with the research code. Two
+refits do not match each other either, because the fit has many near-equivalent solutions. We refitted the probes of four models 20 times each, with
 rounding-level noise added to the training features, and scored every refit on the seven evaluation datasets:
 
 | Model | Released probe, Hit@1 | Refits, Hit@1 (mean ± SD) |
@@ -327,13 +327,13 @@ jev = Jevidence.load("jeff-1.1-large")
 | Qwen3.5-4B | `qwen3.5-4b` | base LLM | | 16 GB | [Qwen/Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B) |
 
 All eight were checked against the paper's numbers on an NVIDIA H200. The Jeff 1.1 weights are licensed
-CC BY-NC 4.0 (non-commercial); their decision head is read by [`jeff.py`](src/jevidence/jeff.py), adapted from the
+CC BY-NC 4.0 (non-commercial). Their decision head runs in [`jeff.py`](src/jevidence/jeff.py), adapted from the
 [Jeff serving code](https://github.com/j-geuter/Jeff) (Apache 2.0).
 
 ### Probe weights only
 
 The paper also evaluates four System One models from other groups. Their probes are included, but this release
-cannot run those models: each needs its own loading code and prompt format, so `Jevidence.load` raises an error.
+cannot run those models. Each needs its own loading code and prompt format, so `Jevidence.load` raises an error.
 To use one of these probes, run the model with its own code and capture the attention yourself.
 
 ```python
@@ -376,7 +376,7 @@ The paper's results are browsable on Hugging Face: a
 Both folders use the file format described in [`data/README.md`](data/README.md). The training files have no
 evidence fields.
 
-Not included: the paper's other attribution baselines, its figures and its latency study.
+This repository does not include the paper's other baselines, its figures or its latency study.
 
 ## Repository
 
