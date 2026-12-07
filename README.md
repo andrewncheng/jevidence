@@ -162,7 +162,7 @@ and `...` stands for the middle of the context. The probes were fitted with this
 3. A linear probe turns that attention into one score per unit: a weighted sum, with one weight per attention
    feature. Each model has its own probe (256 to 768 weights), stored in
    [`src/jevidence/probes/`](src/jevidence/probes) and mirrored on Hugging Face as
-   [jeff-lab/jevidence-probes](https://huggingface.co/jeff-lab/jevidence-probes).
+   [jevidence-lab/jevidence-probes](https://huggingface.co/jevidence-lab/jevidence-probes).
 
 <details>
 <summary><b>The math</b></summary>
@@ -361,12 +361,12 @@ The prompt format and the cap of 16 options come from the Jeff 1.1 models, whose
 ## Data
 
 All data is in one Hugging Face dataset,
-[jeff-lab/jevidence-data](https://huggingface.co/datasets/jeff-lab/jevidence-data).
+[jevidence-lab/jevidence-data](https://huggingface.co/datasets/jevidence-lab/jevidence-data).
 
 The paper's results are browsable on Hugging Face: a
-[leaderboard](https://huggingface.co/spaces/jeff-lab/jevidence-leaderboard) of every method and model, an
-[examples viewer](https://huggingface.co/spaces/jeff-lab/jevidence-viewer) for all 3,279 questions, and the
-[per-question results](https://huggingface.co/datasets/jeff-lab/jevidence-results) behind both.
+[leaderboard](https://huggingface.co/spaces/jevidence-lab/jevidence-leaderboard) of every method and model, an
+[examples viewer](https://huggingface.co/spaces/jevidence-lab/jevidence-viewer) for all 3,279 questions, and the
+[per-question results](https://huggingface.co/datasets/jevidence-lab/jevidence-results) behind both.
 
 | Folder | Contents | Used to |
 |---|---|---|
